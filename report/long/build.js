@@ -43,6 +43,17 @@ const H3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [ru
 const bullet = (t) => new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 60, line: 320 },
   children: t.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p) => (p.startsWith("**") ? run(p.slice(2, -2), { bold: true }) : run(p))) });
 const numbered = (t) => new Paragraph({ numbering: { reference: "num", level: 0 }, spacing: { after: 60, line: 320 }, children: [run(t)] });
+let eqNo = 0;
+const EQ = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80, after: 120 },
+  tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
+  children: [new TextRun({ text: t, font: "Cambria Math", italics: true, size: 24 }), new TextRun({ text: `\t(${++eqNo})`, font: FONT, size: 22 })] });
+const EQI = (key) => {
+  const fg = D.figs[key];
+  const w = (fg.w / 220) * 96 * 0.78, h = (fg.h / 220) * 96 * 0.78;
+  return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80, after: 120 }, tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
+    children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(HERE, fg.path)), transformation: { width: Math.round(w), height: Math.round(h) } }),
+      new TextRun({ text: `\t(${++eqNo})`, font: FONT, size: 22 })] });
+};
 const front = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 300 },
   children: [run(t, { size: 30, bold: true })] });
 
@@ -224,7 +235,32 @@ const ch2 = [
   ...figure("mask", "Frequency-mask schedule: each band opens linearly, all are open at 70% of training", 5.2),
   H3("2.2.2 Occlusion loss"),
   P("Floaters and near-camera walls show up as density in the first few samples of each ray. The occlusion loss sums the density of the first M = 20 samples and adds it to the photometric loss with weight λ = 0.01. Real geometry close to the camera is rare in object-centred captures, so the penalty mostly removes artefacts."),
-  H2("2.3 Experiment Design"),
+  H2("2.3 Mathematical Formulation"),
+  P("This section writes the method down precisely; every quantity below appears in the code and in the logs."),
+  H3("2.3.1 Volume rendering"),
+  P("A camera ray is r(t) = o + t·d. NeRF samples N points t₁ < … < t_N along it and the network F returns a density σᵢ and a colour cᵢ at each. The rendered colour is a weighted sum:"),
+  EQI("eq_render"),
+  P("Here δᵢ = tᵢ₊₁ − tᵢ is the spacing between samples and Tᵢ is the transmittance, the probability that the ray reaches sample i unblocked. The weights wᵢ sum to at most one; the same weights give the expected depth Σ wᵢtᵢ and the opacity Σ wᵢ shown in our qualitative figures."),
+  H3("2.3.2 Positional encoding"),
+  EQI("eq_pe"),
+  P("With L = 10 for positions and L = 4 for directions, γ lets a small MLP represent high-frequency detail [8]. With few views, the same capacity lets it memorise each training image."),
+  H3("2.3.3 FreeNeRF frequency mask"),
+  P("FreeNeRF multiplies band k of the encoding by a mask that depends on the training step t and the schedule length T (FreeNeRF Eq. 6):"),
+  EQI("eq_mask"),
+  P("At t = 0 only band 0 is open; band k is fully open once t ≥ (k+1)·T / L. The network is therefore forced to explain the views with smooth geometry first."),
+  H3("2.3.4 Occlusion regularisation"),
+  EQI("eq_occ"),
+  P("The inner sum runs over the first M samples of each ray. Density there is penalised with weight λ = 0.01, which removes floaters and walls directly in front of the training cameras. The total objective is"),
+  EQI("eq_total"),
+  H3("2.3.5 Evaluation metrics"),
+  EQI("eq_psnr"),
+  P("SSIM compares local structure and LPIPS [12] compares deep features; lower LPIPS is better. Our headline number is the gap-recovery ratio:"),
+  EQI("eq_rho"),
+  P("ρ = 0 means FreeNeRF adds nothing at 8 views; ρ = 1 means 8 views become as good as all views. We also track the near-camera weight Ω_M of Eq. 7, the share of rendering weight in the first M samples, which is large when the model builds a wall at the camera."),
+  H3("2.3.6 Uncertainty"),
+  P(`Intervals for ρ come from a two-level paired bootstrap (Figure ${figNo + 1}): seeds are resampled first, then test views within each seed, and ρ is recomputed on each of 10,000 resamples; the 2.5th and 97.5th percentiles form the 95% interval. Pairing (same seed and same view for every arm) removes the variation that is common to both models.`),
+  ...figure("evalflow", "Evaluation and hypothesis-testing flow", 3.4),
+  H2("2.4 Experiment Design"),
   P("We fixed the protocol before running anything, so that the results could not shape the question."),
   ...table("Experiment arms", ["Arm", "Description", "Purpose"], [
     ["A", "Vanilla NeRF (nerfstudio vanilla-nerf)", "Baseline"],
@@ -236,12 +272,12 @@ const ch2 = [
   ], [0.6, 3, 1.4]),
   P(`The headline metric is the gap-recovery ratio ρ = (PSNR_FreeNeRF − PSNR_vanilla) / (PSNR_dense − PSNR_vanilla): ρ = 0 means no help, ρ = 1 means 8 views became as good as 100. Intervals come from a two-level paired bootstrap over seeds and test views. The hypotheses we registered in the proposal are listed in Table ${tabNo + 1}; H2 is the primary one.`),
   ...table("Pre-declared hypotheses and their outcome", ["ID", "Statement", "Outcome"], D.hyp.map((h) => [h.id, h.text.replace(/_/g, " "), h.status]), [0.5, 4.2, 1]),
-  H2("2.4 Data Design"),
+  H2("2.5 Data Design"),
   P("Synthetic scenes use the DietNeRF 8-view split (training images 26, 86, 2, 55, 75, 93, 16, 73) and 25 held-out test views at 400×400. The real scenes go through COLMAP: photos are centre-cropped to squares, posed with one shared camera, converted to the Blender layout and split into 8 training views, a pool of the remaining views for the dense reference, and a held-out test set."),
   ...((capFig = figNo + 1), []), ...figure("capture2", "Our second capture: 77 phone photos taken in two loops around the object", 6.0),
   P(`Figure ${figNo + 1} shows the capture pipeline that turns these photographs into a training set.`),
   ...figure("capture_flow", "Real-capture pipeline from phone photos to the fixed split", 6.3),
-  H2("2.5 Module Description"),
+  H2("2.6 Module Description"),
   ...table("Modules and responsibilities", ["Module", "Responsibility"], [
     ["freenerf_ns/", "nerfstudio method: frequency-masked encoding, occlusion loss, arm definitions"],
     ["evalkit/", "Metrics, gap recovery, bootstrap, hypotheses, figures; reads renders only"],

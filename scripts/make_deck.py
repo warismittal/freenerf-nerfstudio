@@ -136,23 +136,46 @@ def ablation_chart(nums, path):
     plt.close(fig)
 
 
+def table_slide(slide, x, y, w, rows, col_w):
+    from pptx.util import Emu
+    shp = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(0.62 * len(rows)))
+    tbl = shp.table
+    for j, cw in enumerate(col_w):
+        tbl.columns[j].width = Inches(cw)
+    for i, row in enumerate(rows):
+        for j, val in enumerate(row):
+            c = tbl.cell(i, j)
+            c.fill.solid()
+            c.fill.fore_color.rgb = DARK if i == 0 else (LIGHT if i % 2 else BEIGE)
+            tf = c.text_frame
+            tf.paragraphs[0].text = ""
+            r = tf.paragraphs[0].add_run()
+            r.text = str(val)
+            r.font.size, r.font.name = Pt(24), BODY
+            r.font.bold = i == 0
+            r.font.color.rgb = LIGHT if i == 0 else INK
+            tf.paragraphs[0].alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
+
+
 def build(results: Path, out: Path):
     nums, runs, v1 = load(results)
     it = json.loads((results / "iters.json").read_text())
-    work = out.parent / "deck_assets"
-    work.mkdir(parents=True, exist_ok=True)
-    ablation_chart(nums, work / "ablation.png")
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
     la, ld, lden, gl = cell(nums, "lego", "A"), cell(nums, "lego", "D"), cell(nums, "lego", "A", True), gap(nums, "lego")
-    ra, rd, gr = cell(nums, "real", "A"), cell(nums, "real", "D"), gap(nums, "real")
-    nruns = len(runs) + len(v1)
+    lb, lc = cell(nums, "lego", "B"), cell(nums, "lego", "C")
+    a1, d1, n1 = v1.get("real_A_n8_s0"), v1.get("real_D_n8_s0"), v1.get("real_A_ndense_s0")
+    v2 = json.loads((results / "real_colmap_report.json").read_text()) if (results / "real_colmap_report.json").exists() else None
+    v1rep = json.loads((results / "real_v1_laptop/real_colmap_report.json").read_text()) if (results / "real_v1_laptop/real_colmap_report.json").exists() else None
+    has_v2 = v2 is not None and v2 != v1rep
+    ra, rd, rn, gr = (cell(nums, "real", "A"), cell(nums, "real", "D"), cell(nums, "real", "A", True), gap(nums, "real")) if has_v2 else (None,) * 4
+    seeds = sorted({int(r.split("_s")[-1]) for r in runs if r.startswith("lego_A_n8")})
+    I = f"{int(it['iters']):,}"
 
     # 1 title
-    s = prs.slides.add_slide(blank)
-    bg(s, DARK)
-    text(s, 0.7, 0.5, 8, 0.6, "UCS532 COMPUTER VISION  ·  TOPIC 16", 24, LIGHT)
+    s = prs.slides.add_slide(blank); bg(s, DARK)
+    text(s, 0.7, 0.5, 9, 0.6, "UCS532 COMPUTER VISION  ·  PROBLEM 16", 24, LIGHT)
     text(s, 0.7, 1.4, 12, 2.0, "SPARSE-VIEW NERF", 110, LIGHT, HEAD)
     text(s, 0.7, 3.25, 12, 1.2, "WITH A FREQUENCY PRIOR", 54, LIGHT, HEAD)
     text(s, 0.7, 5.5, 4.2, 1.2, ["Waris", "1024170155"], 24, LIGHT)
@@ -160,100 +183,88 @@ def build(results: Path, out: Path):
     text(s, 9.1, 5.5, 4.0, 1.2, ["Guide", "Dr. Shailendra Tiwari"], 24, LIGHT)
 
     # 2 problem
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "The problem")
-    text(s, 0.7, 2.0, 6.0, 4.5, ["100 photos: NeRF renders sharp new views.",
-                                  "8 photos: it fits them, then fails from new angles - floaters, haze.",
-                                  "Our question: how much of that gap does one regulariser win back?"], 28)
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "The problem")
+    text(s, 0.7, 2.0, 6.2, 4.5, ["• 100 photos: NeRF renders sharp new views",
+                                  "• 8 photos: fits them, fails elsewhere",
+                                  "• Floaters, haze, walls at the camera",
+                                  "• Question: how much of the gap does one regulariser recover?"], 28)
     picture(s, results / "previews/lego_A_n8_s0.png", 7.4, 1.7, h=4.3)
-    text(s, 7.0, 6.25, 5.9, 0.9, "Vanilla NeRF, 8 views: truth | render | depth", 24, MID)
+    text(s, 7.0, 6.25, 5.9, 0.9, "Vanilla, 8 views: truth | render | depth", 24, MID)
 
-    # 3 approach
-    s = prs.slides.add_slide(blank)
-    bg(s, DARK)
-    title(s, "Our approach", LIGHT)
-    items = [("Frequency mask", "open positional-encoding bands slowly, over 70% of training"),
-             ("Occlusion loss", "penalise density in the first 20 samples of each ray"),
-             ("Fair protocol", "same split, budget and seeds for every arm"),
-             ("Our own scenes", "phone photos posed with COLMAP")]
+    # 3 baseline and the gap
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Baseline and the gap")
+    stat(s, 0.7, 1.9, f"{lden['psnr'] - la['psnr']:.2f} dB", f"Lego gap: {la['psnr']:.2f} vs {lden['psnr']:.2f}")
+    if a1 and n1:
+        stat(s, 0.7, 4.2, f"{n1['psnr'] - a1['psnr']:.2f} dB", f"Desk gap: {a1['psnr']:.2f} vs {n1['psnr']:.2f}")
+    picture(s, FIG / "perview.png", 5.2, 1.8, w=7.8)
+    text(s, 5.2, 6.4, 7.8, 0.8, "• Baseline: nerfstudio vanilla-nerf, same budget", 24, MID)
+
+    # 4 method
+    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Method", LIGHT)
+    items = [("Frequency mask", "open encoding bands linearly until 70% of training"),
+             ("Occlusion loss", "0.01 x density of the first 20 samples per ray"),
+             ("Implemented by us", "nerfstudio method, evaluator, capture pipeline"),
+             ("Reused", "nerfstudio vanilla-nerf, COLMAP, LPIPS")]
     for i, (h, b) in enumerate(items):
         x, y = 0.7 + (i % 2) * 6.2, 2.0 + (i // 2) * 2.4
         circle_num(s, x, y, i + 1)
         text(s, x + 1.15, y - 0.05, 4.9, 0.6, h, 28, LIGHT, bold=True)
         text(s, x + 1.15, y + 0.6, 4.9, 1.4, b, 24, LIGHT)
 
-    # 4 setup
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "Experiment setup")
-    stat(s, 0.7, 2.1, "8", "input views (DietNeRF split)")
-    stat(s, 3.9, 2.1, "25", "held-out test views")
-    stat(s, 7.1, 2.1, f"{int(it['iters']):,}", "iterations per run, AMP")
-    stat(s, 10.3, 2.1, f"{nruns}", "logged, seeded runs")
-    picture(s, FIG / "pipeline.png", 0.7, 4.45, w=11.9)
+    # 5 setup
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Setup")
+    stat(s, 0.7, 1.8, "8", "train views (DietNeRF)")
+    stat(s, 3.9, 1.8, "25", "held-out test views")
+    stat(s, 7.1, 1.8, I, "iterations, AMP")
+    stat(s, 10.3, 1.8, f"{len(seeds)}", f"seeds ({', '.join(map(str, seeds))})")
+    text(s, 0.7, 4.3, 12, 2.8, ["• Data: Lego, Chair, Drums + 2 scenes we captured",
+                                 "• Metrics: PSNR, SSIM, LPIPS, gap recovery rho + bootstrap CI",
+                                 f"• Hardware: Kaggle 2x Tesla T4, {it['s_per_iter']:.2f} s/iter"], 26)
 
-    # 5 results
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "Main result")
-    picture(s, FIG / "rho_forest.png", 7.3, 1.6, w=5.7)
-    if gl:
-        stat(s, 0.7, 2.0, f"{gl['rho_psnr']:.2f}", f"Lego rho  [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]")
-    if la and ld:
-        text(s, 0.7, 4.2, 6.3, 1.8, [f"Lego: {la['psnr']:.2f} -> {ld['psnr']:.2f} dB (100 views {lden['psnr']:.2f})"], 26)
-    if gr and ra and rd:
-        stat(s, 3.9, 2.0, f"{gr['rho_psnr']:.2f}", "Our scene rho")
-    text(s, 0.7, 5.3, 6.3, 1.6, "Real gain, below the pre-declared target of 0.30.", 24, MID)
+    # 6 main table
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Main table (8 views)")
+    rows = [["Scene", "Vanilla", "FreeNeRF", "All views", "rho"],
+            ["Lego (PSNR)", f"{la['psnr']:.2f}", f"{ld['psnr']:.2f}", f"{lden['psnr']:.2f}", f"{gl['rho_psnr']:.2f}"],
+            ["Lego (LPIPS)", f"{la['lpips_alex']:.3f}", f"{ld['lpips_alex']:.3f}", f"{lden['lpips_alex']:.3f}", "–"]]
+    if a1 and d1 and n1:
+        rows.append(["Desk (PSNR)", f"{a1['psnr']:.2f}", f"{d1['psnr']:.2f}", f"{n1['psnr']:.2f}",
+                     f"{(d1['psnr'] - a1['psnr']) / (n1['psnr'] - a1['psnr']):.2f}"])
+    if ra and rd and rn:
+        rows.append(["Cubes (PSNR)", f"{ra['psnr']:.2f}", f"{rd['psnr']:.2f}", f"{rn['psnr']:.2f}", f"{gr['rho_psnr']:.2f}" if gr else "–"])
+    table_slide(s, 0.7, 1.9, 11.9, rows, [3.1, 2.2, 2.2, 2.2, 2.2])
+    text(s, 0.7, 6.3, 12, 0.8, f"• Lego rho 95% CI [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]; target 0.30 not met", 24, MID)
 
-    # 6 ablation
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "Which half does the work?")
+    # 7 ablation
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Ablation")
     picture(s, FIG / "ablation2.png", 0.6, 1.8, w=7.5)
-    text(s, 8.5, 2.2, 4.4, 4.5, ["The frequency mask carries the gain.",
-                                  "The occlusion loss alone adds almost nothing.",
-                                  "Single seed for B and C."], 26)
+    text(s, 8.5, 2.0, 4.4, 4.8, [f"• Mask only: {lb['psnr']:.2f} dB", f"• Occlusion only: {lc['psnr']:.2f} dB",
+                                  f"• Both: {ld['psnr']:.2f} dB", "• The mask does the work"], 26)
 
-    # 7 qualitative
-    s = prs.slides.add_slide(blank)
-    bg(s, DARK)
-    title(s, "What the model sees", LIGHT)
-    picture(s, results / "figures/R5_qualitative_lego.png", 0.7, 1.7, h=4.8)
-    text(s, 9.2, 1.9, 3.8, 4.8, ["Truth, A, D, B, C.", "Rows: colour, depth, opacity.",
-                                  "Floaters in A and C disappear with the mask."], 24, LIGHT)
+    # 8 failure cases
+    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Failure cases", LIGHT)
+    picture(s, results / "previews/chair_D_n8_s0.png", 8.4, 1.6, h=4.6)
+    text(s, 0.7, 2.0, 7.4, 4.8, ["• Chair: every arm, even 100 views, learned an empty image",
+                                  "• Random background did not fix it",
+                                  f"• Lego LPIPS worse: {la['lpips_alex']:.3f} -> {ld['lpips_alex']:.3f}",
+                                  "• Desk: vanilla builds a wall at the camera"], 26, LIGHT)
 
-    # 8 own scenes
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "Our own scenes")
-    picture(s, results / "real_v1_laptop/R5_qualitative_real.png", 0.7, 1.8, h=4.1)
-    v2 = results / "figures/R5_qualitative_real.png"
-    picture(s, v2 if ra is not None else None, 6.9, 1.8, h=4.1, w=None if ra is not None else 4.1)
-    a1, d1 = v1.get("real_A_n8_s0"), v1.get("real_D_n8_s0")
-    text(s, 0.7, 6.05, 6.0, 1.0, f"Desk, 62/76 posed: {a1['psnr']:.1f} -> {d1['psnr']:.1f} dB" if a1 and d1 else "Desk scene", 24, MID)
-    text(s, 6.9, 6.05, 6.0, 1.0, f"Cubes: {ra['psnr']:.1f} -> {rd['psnr']:.1f} dB" if ra and rd else "Cubes scene", 24, MID)
+    # 9 extension
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Our extension")
+    picture(s, results / "real_v1_laptop/R5_qualitative_real.png", 0.7, 1.75, h=3.6)
+    if has_v2:
+        picture(s, results / "figures/R5_qualitative_real.png", 4.4, 1.75, h=3.6)
+    picture(s, FIG / "omega.png", 8.3, 1.9, w=4.6)
+    text(s, 0.7, 5.6, 12, 1.6, ["• Two scenes we captured, posed with COLMAP",
+                                 "• Independent PyTorch NeRF agrees: floaters removed"], 24)
 
-    # 9 lessons
-    s = prs.slides.add_slide(blank)
-    bg(s, BEIGE)
-    title(s, "What we learned")
-    rows = [("Chair collapsed in every arm", "even with 100 views and a random background"),
-            ("Budget shapes the result", f"{int(it['iters']):,} iterations on a free T4, not the paper's schedule"),
-            ("Second code base agrees", "our plain PyTorch NeRF shows the same floater removal")]
-    for i, (h, b) in enumerate(rows):
-        y = 2.0 + i * 1.6
-        circle_num(s, 0.7, y, i + 1, DARK, LIGHT)
-        text(s, 1.85, y - 0.05, 10.8, 0.6, h, 28, INK, bold=True)
-        text(s, 1.85, y + 0.6, 10.8, 0.8, b, 24, MID)
-
-    # 10 end
-    s = prs.slides.add_slide(blank)
-    bg(s, DARK)
-    text(s, 0.7, 1.0, 12, 2.2, "THANK YOU", 120, LIGHT, HEAD)
-    text(s, 0.7, 3.5, 12, 2.6, ["Waris & Tanishq: design, capture, PyTorch implementation, debugging, analysis",
-                                 "AI assistance (declared): nerfstudio code, Kaggle runs, drafting help",
-                                 "github.com/warismittal/freenerf-nerfstudio"], 24, LIGHT)
+    # 10 limitations + repo
+    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Limitations", LIGHT)
+    text(s, 0.7, 1.9, 12, 3.0, [f"• {I} iterations on a free T4, not the paper's schedule",
+                                 "• Few seeds for ablations and real scenes",
+                                 "• Chair unresolved; one synthetic scene for H2"], 26, LIGHT)
+    text(s, 0.7, 4.6, 12, 2.6, ["github.com/warismittal/freenerf-nerfstudio",
+                                 "Waris & Tanishq (equal): design, capture, PyTorch impl., analysis",
+                                 "AI assistance (declared): nerfstudio code, Kaggle runs, drafting help"], 24, LIGHT)
     return prs
 
 

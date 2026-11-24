@@ -297,8 +297,8 @@
   },
   "capture_flow": {
    "path": "fig/capture.png",
-   "w": 3406,
-   "h": 306
+   "w": 1038,
+   "h": 1283
   },
   "mask": {
    "path": "fig/mask_schedule.png",
@@ -340,6 +340,11 @@
    "w": 1284,
    "h": 460
   },
+  "evalflow": {
+   "path": "fig/evalflow.png",
+   "w": 1072,
+   "h": 1650
+  },
   "qual_lego": {
    "path": "../../results/figures/R5_qualitative_lego.png",
    "w": 2040,
@@ -364,6 +369,41 @@
    "path": "../figures/crosscheck_lego.png",
    "w": 1040,
    "h": 870
+  },
+  "eq_render": {
+   "path": "fig/eq_render.png",
+   "w": 1395,
+   "h": 176
+  },
+  "eq_pe": {
+   "path": "fig/eq_pe.png",
+   "w": 1514,
+   "h": 86
+  },
+  "eq_mask": {
+   "path": "fig/eq_mask.png",
+   "w": 1549,
+   "h": 87
+  },
+  "eq_occ": {
+   "path": "fig/eq_occ.png",
+   "w": 787,
+   "h": 170
+  },
+  "eq_total": {
+   "path": "fig/eq_total.png",
+   "w": 1042,
+   "h": 134
+  },
+  "eq_psnr": {
+   "path": "fig/eq_psnr.png",
+   "w": 1192,
+   "h": 149
+  },
+  "eq_rho": {
+   "path": "fig/eq_rho.png",
+   "w": 1042,
+   "h": 169
   }
  }
 }

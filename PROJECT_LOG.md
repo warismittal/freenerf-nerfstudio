@@ -6,7 +6,7 @@ Dates marked *to confirm* are filled in by the team.
 
 | When | What happened | Evidence |
 |---|---|---|
-| *to confirm* | Topic 16 chosen; proposal (problem, hypotheses H1-H6, protocol, week plan) submitted | proposal document |
+| 18 Oct 2026 | Proposal submitted: problem, hypotheses H1-H6 and their pre-declared direction, protocol, week plan | proposal document, course brief |
 | Oct 2026 | Problem framing, module-by-module mapping and explanation flowcharts of the pipeline | design notes |
 | *to confirm* | Gate 2 (Week-6 checkpoint) | course portal |
 | 20 Nov 2026 | Independent plain-PyTorch NeRF with the frequency mask written on Tanishq's machine, with CLI, tests and a CPU pilot | file timestamps in `crosscheck_pytorch/` |

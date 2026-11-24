@@ -67,6 +67,14 @@ EDGE = 'edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica"
 
 
 def diagrams():
+    dot("evalflow", f"""digraph G {{ rankdir=TB; nodesep=0.3; ranksep=0.3; {NODE} {EDGE}
+  r [label="Exported test renders\\n(25 views x runs)"]; m [label="Per-view PSNR, SSIM, LPIPS"];
+  p [label="Pair views across arms\\n(same seed, same view)"]; b1 [label="Resample seeds\\n(outer bootstrap)"]; b2 [label="Resample views\\n(inner bootstrap)"];
+  rho [label="rho = (D - A) / (Dense - A)\\nfor each resample", fillcolor="#C8743C", fontcolor="white"];
+  ci [label="2.5% / 97.5% percentiles\\n= 95% interval"]; h [label="Compare with pre-declared\\nthresholds (H1-H6)", shape=diamond, style="filled", fillcolor="#F4F0E8"];
+  sup [label="supported", fillcolor="#2E5E4E", fontcolor="white"]; ref [label="refuted / unresolved", fillcolor="#262626", fontcolor="white"];
+  r -> m -> p -> b1 -> b2 -> rho -> ci -> h; h -> sup [label="meets"]; h -> ref [label="misses"]; }}""")
+
     dot("pipeline", f"""digraph G {{ rankdir=LR; nodesep=0.35; ranksep=0.45; bgcolor="white"; {NODE} {EDGE}
   subgraph cluster0 {{ label="1  Data"; fontname="Helvetica-Bold"; style="rounded"; color="#2E5E4E";
     syn [label="NeRF-synthetic\\nLego, Chair, Drums"]; ph [label="Phone photos\\n(our scenes)"]; col [label="COLMAP\\nposes"];
@@ -86,7 +94,7 @@ def diagrams():
   tot [label="L = L_photo + 0.01 L_occ", fillcolor="#262626", fontcolor="white"];
   ray -> samp -> pe -> mask -> mlp -> vr -> lp -> tot; mlp -> occ -> tot; }}""")
 
-    dot("capture", f"""digraph G {{ rankdir=LR; nodesep=0.3; ranksep=0.4; {NODE} {EDGE}
+    dot("capture", f"""digraph G {{ rankdir=TB; nodesep=0.3; ranksep=0.4; {NODE} {EDGE}
   p [label="77 phone photos\\n2 loops around object"]; c [label="EXIF fix, centre crop,\\nresize to 800 px"];
   f [label="SIFT features\\n+ exhaustive matching"]; s [label="Incremental SfM\\n(pycolmap)", fillcolor="#2E5E4E", fontcolor="white"];
   q [label="Quality report\\nregistered, reprojection error"]; t [label="OpenCV -> OpenGL\\ncamera-to-world"];
@@ -322,7 +330,28 @@ def chart_timeline():
     plt.close(fig)
 
 
+EQUATIONS = {
+    "eq_render": r"$\hat{C}(\mathbf{r})=\sum_{i=1}^{N} w_i\,\mathbf{c}_i,\quad w_i=T_i\,(1-e^{-\sigma_i\delta_i}),\quad T_i=\exp\left(-\sum_{j<i}\sigma_j\delta_j\right)$",
+    "eq_pe": r"$\gamma(x)=\left[x,\ \sin(2^{0}\pi x),\ \cos(2^{0}\pi x),\ \ldots,\ \sin(2^{L-1}\pi x),\ \cos(2^{L-1}\pi x)\right]$",
+    "eq_mask": r"$\gamma'(x)=\gamma(x)\odot\alpha(t),\qquad \alpha_k(t)=\mathrm{clip}\left(\frac{t\,L}{T}-k,\ 0,\ 1\right),\qquad T=0.7\,t_{\max}$",
+    "eq_occ": r"$\mathcal{L}_{occ}=\frac{1}{K}\sum_{\mathbf{r}}\ \sum_{k=1}^{M}\sigma_k(\mathbf{r}),\qquad M=20$",
+    "eq_total": r"$\mathcal{L}=\sum_{\mathbf{r}}\left\|\hat{C}(\mathbf{r})-C(\mathbf{r})\right\|_2^2+\lambda\,\mathcal{L}_{occ},\qquad \lambda=0.01$",
+    "eq_psnr": r"$\mathrm{PSNR}=10\,\log_{10}\frac{1}{\mathrm{MSE}},\qquad \mathrm{MSE}=\frac{1}{|P|}\sum_{p\in P}\left\|\hat{C}_p-C_p\right\|^2$",
+    "eq_rho": r"$\rho=\frac{\mathrm{PSNR}_{D}-\mathrm{PSNR}_{A}}{\mathrm{PSNR}_{dense}-\mathrm{PSNR}_{A}},\qquad \Omega_M=\mathrm{mean}_{\mathbf{r}}\left[\sum_{i=1}^{M} w_i\right]$",
+}
+
+
+def equations():
+    plt.rcParams["mathtext.fontset"] = "cm"
+    for name, tex in EQUATIONS.items():
+        fig = plt.figure(figsize=(0.1, 0.1))
+        fig.text(0, 0, tex, fontsize=17)
+        fig.savefig(OUT / f"{name}.png", dpi=220, bbox_inches="tight", pad_inches=0.06, transparent=False, facecolor="white")
+        plt.close(fig)
+
+
 def main():
+    equations()
     chart_timeline()
     diagrams()
     runs = load_runs()
