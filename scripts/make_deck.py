@@ -21,6 +21,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
+FIG = ROOT / "report/long/fig"
 BEIGE, DARK, INK, LIGHT, MID = (RGBColor(0xE4, 0xDD, 0xCF), RGBColor(0x26, 0x26, 0x26),
                                 RGBColor(0x1E, 0x1E, 0x1E), RGBColor(0xEE, 0xE8, 0xDC), RGBColor(0x6B, 0x66, 0x5E))
 HEAD, BODY = "Impact", "Arial"
@@ -190,29 +191,27 @@ def build(results: Path, out: Path):
     stat(s, 3.9, 2.1, "25", "held-out test views")
     stat(s, 7.1, 2.1, f"{int(it['iters']):,}", "iterations per run, AMP")
     stat(s, 10.3, 2.1, f"{nruns}", "logged, seeded runs")
-    text(s, 0.7, 4.9, 12, 2.0, ["Kaggle 2x Tesla T4, one run per GPU, resumable.",
-                                 "Metric: rho = share of the 8-to-100-view PSNR gap recovered, with bootstrap 95% CI."], 26)
+    picture(s, FIG / "pipeline.png", 0.7, 4.45, w=11.9)
 
     # 5 results
     s = prs.slides.add_slide(blank)
     bg(s, BEIGE)
     title(s, "Main result")
+    picture(s, FIG / "rho_forest.png", 7.3, 1.6, w=5.7)
     if gl:
         stat(s, 0.7, 2.0, f"{gl['rho_psnr']:.2f}", f"Lego rho  [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]")
     if la and ld:
-        text(s, 0.7, 4.3, 5.2, 1.6, [f"Lego: {la['psnr']:.2f} -> {ld['psnr']:.2f} dB", f"100 views: {lden['psnr']:.2f} dB"], 26)
+        text(s, 0.7, 4.2, 6.3, 1.8, [f"Lego: {la['psnr']:.2f} -> {ld['psnr']:.2f} dB (100 views {lden['psnr']:.2f})"], 26)
     if gr and ra and rd:
-        stat(s, 6.9, 2.0, f"{gr['rho_psnr']:.2f}", f"Our scene rho  [{gr['rho_psnr_lo']:.2f}, {gr['rho_psnr_hi']:.2f}]")
-        text(s, 6.9, 4.3, 6.0, 1.6, [f"Our scene: {ra['psnr']:.2f} -> {rd['psnr']:.2f} dB",
-                                     f"LPIPS {ra['lpips_alex']:.3f} -> {rd['lpips_alex']:.3f}"], 26)
-    text(s, 0.7, 6.25, 12, 0.8, "A real gain, smaller than the paper's: pre-declared target rho >= 0.30 was not met.", 24, MID)
+        stat(s, 3.9, 2.0, f"{gr['rho_psnr']:.2f}", "Our scene rho")
+    text(s, 0.7, 5.3, 6.3, 1.6, "Real gain, below the pre-declared target of 0.30.", 24, MID)
 
     # 6 ablation
     s = prs.slides.add_slide(blank)
     bg(s, BEIGE)
     title(s, "Which half does the work?")
-    picture(s, work / "ablation.png", 0.7, 1.75, h=5.3)
-    text(s, 8.3, 2.2, 4.6, 4.5, ["The frequency mask carries the gain.",
+    picture(s, FIG / "ablation2.png", 0.6, 1.8, w=7.5)
+    text(s, 8.5, 2.2, 4.4, 4.5, ["The frequency mask carries the gain.",
                                   "The occlusion loss alone adds almost nothing.",
                                   "Single seed for B and C."], 26)
 

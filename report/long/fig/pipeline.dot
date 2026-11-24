@@ -1,0 +1,10 @@
+digraph G { rankdir=LR; nodesep=0.35; ranksep=0.45; bgcolor="white"; node [shape=box, style="rounded,filled", fillcolor="#F4F0E8", color="#262626", fontname="Helvetica", fontsize=12, penwidth=1.2, margin="0.18,0.10"]; edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica", fontsize=10];
+  subgraph cluster0 { label="1  Data"; fontname="Helvetica-Bold"; style="rounded"; color="#2E5E4E";
+    syn [label="NeRF-synthetic\nLego, Chair, Drums"]; ph [label="Phone photos\n(our scenes)"]; col [label="COLMAP\nposes"];
+    sp [label="Fixed split\n8 train | 25 test", fillcolor="#2E5E4E", fontcolor="white"]; ph -> col -> sp; syn -> sp; }
+  subgraph cluster1 { label="2  Training (nerfstudio)"; fontname="Helvetica-Bold"; style="rounded"; color="#C8743C";
+    a [label="A  Vanilla"]; d [label="D  FreeNeRF", fillcolor="#C8743C", fontcolor="white"]; bc [label="B, C  Ablations"]; dn [label="All-view\nreference"]; }
+  subgraph cluster2 { label="3  Evaluation (evalkit)"; fontname="Helvetica-Bold"; style="rounded"; color="#262626";
+    ex [label="Export renders\nRGB, depth, opacity"]; me [label="PSNR  SSIM  LPIPS"]; rho [label="Gap recovery rho\n+ paired bootstrap"]; }
+  rep [label="Tables, figures,\nreport & slides", fillcolor="#262626", fontcolor="white"];
+  sp -> a; sp -> d; sp -> bc; sp -> dn; a -> ex; d -> ex; bc -> ex; dn -> ex; ex -> me -> rho -> rep; }

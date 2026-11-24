@@ -215,12 +215,13 @@ const ch2 = [
   P("This chapter describes the design we drew before writing code: how data flows, how the method changes training, how the experiment is organised and which hypotheses we committed to in advance."),
   H2("2.1 System Architecture"),
   P("The system has three independent stages (Figure 1). The data stage produces the same train/test split for every arm. The training stage runs each arm as a nerfstudio method with identical settings except the regulariser. The evaluation stage never trains anything: it reads exported test renders and computes all metrics, so a bug in one method cannot leak into the scores of another."),
-  ...figure("arch", "Three-stage architecture: data, training, evaluation"),
+  ...figure("arch", "End-to-end pipeline: data, training and evaluation are separate stages", 6.3),
   H2("2.2 Method Design: FreeNeRF"),
   P("Figure 2 shows where the two FreeNeRF terms act inside one training step. Both are a few lines of code, which is the point of the method."),
-  ...figure("method", "One training step with FreeNeRF’s frequency mask and occlusion loss", 2.3),
+  ...figure("method", "One training step; the two FreeNeRF additions are highlighted", 3.3),
   H3("2.2.1 Frequency mask"),
-  P("Vanilla NeRF encodes each coordinate with sines and cosines at L = 10 frequencies (4 for the viewing direction). FreeNeRF multiplies the encoding by a mask that starts with only the lowest frequencies open and opens the rest linearly until 70% of training (T = 0.7 · total iterations). Early in training the network can only express smooth shapes, so it finds the coarse geometry before it is allowed to memorise texture."),
+  P(`Vanilla NeRF encodes each coordinate with sines and cosines at L = 10 frequencies (4 for the viewing direction). FreeNeRF multiplies the encoding by a mask that starts with only the lowest frequencies open and opens the rest linearly until 70% of training (T = 0.7 · total iterations). Early in training the network can only express smooth shapes, so it finds the coarse geometry before it is allowed to memorise texture. Figure ${figNo + 1} plots the schedule for all ten position bands.`),
+  ...figure("mask", "Frequency-mask schedule: each band opens linearly, all are open at 70% of training", 5.2),
   H3("2.2.2 Occlusion loss"),
   P("Floaters and near-camera walls show up as density in the first few samples of each ray. The occlusion loss sums the density of the first M = 20 samples and adds it to the photometric loss with weight λ = 0.01. Real geometry close to the camera is rare in object-centred captures, so the penalty mostly removes artefacts."),
   H2("2.3 Experiment Design"),
@@ -238,6 +239,8 @@ const ch2 = [
   H2("2.4 Data Design"),
   P("Synthetic scenes use the DietNeRF 8-view split (training images 26, 86, 2, 55, 75, 93, 16, 73) and 25 held-out test views at 400×400. The real scenes go through COLMAP: photos are centre-cropped to squares, posed with one shared camera, converted to the Blender layout and split into 8 training views, a pool of the remaining views for the dense reference, and a held-out test set."),
   ...((capFig = figNo + 1), []), ...figure("capture2", "Our second capture: 77 phone photos taken in two loops around the object", 6.0),
+  P(`Figure ${figNo + 1} shows the capture pipeline that turns these photographs into a training set.`),
+  ...figure("capture_flow", "Real-capture pipeline from phone photos to the fixed split", 6.3),
   H2("2.5 Module Description"),
   ...table("Modules and responsibilities", ["Module", "Responsibility"], [
     ["freenerf_ns/", "nerfstudio method: frequency-masked encoding, occlusion loss, arm definitions"],
@@ -266,7 +269,9 @@ const ch3 = [
   P("The repository is public at github.com/warismittal/freenerf-nerfstudio. One script, run_all.sh, reproduces every table from the committed run logs; --tables-only does so without a GPU."),
   H2("3.3 Running on a Free GPU"),
   P(`Vanilla NeRF evaluates its network about 192 times per ray, which makes it slow on a T4: about 1 s per iteration in fp32. Mixed precision brought this to ${f(it.s_per_iter, 3)} s per iteration, checked for NaNs and with an automatic fallback to fp32. A budget rule measures this speed at the start of the job and sets one iteration count for every arm (${Number(it.iters).toLocaleString("en-US")}), so the comparison stays fair even though absolute PSNR is below the paper’s. Figure ${figNo + 1} shows the job pipeline.`),
-  ...figure("kaggle", "Kaggle job pipeline: from repository to generated report assets"),
+  ...figure("kaggle", "Fault-tolerant Kaggle job: one budget for all arms, resume and deadline checks", 3.6),
+  P(`The per-run training times are shown in Figure ${figNo + 1}; every run used the same iteration budget.`),
+  ...figure("budget", "Training time of every logged run on a Tesla T4", 5.6),
   H2("3.4 Challenges and How We Solved Them"),
   ...table("Problems met during the runs", ["Problem", "Cause", "Fix"], [
     ["Session killed after ~40 min", "Kaggle stops sessions whose kernel looks idle", "Run the job as a foreground cell; resume skips finished runs"],
@@ -317,7 +322,7 @@ if (has("lego_A_n4") || has("lego_A_n16")) {
   for (const n of [4, 16]) if (has(`lego_A_n${n}`)) vr.push([String(n), f(C[`lego_A_n${n}`].psnr), has(`lego_D_n${n}`) ? f(C[`lego_D_n${n}`].psnr) : "–"]);
   vr.splice(vr.findIndex((r) => Number(r[0]) > 8) === -1 ? vr.length : vr.findIndex((r) => Number(r[0]) > 8), 0, ["8", f(la.psnr), f(ld.psnr)]);
   extra.push(S4("More Views or a Regulariser?"), ...table("Lego PSNR (dB) against the number of input views", ["Views", "Vanilla", "FreeNeRF"], vr, [1, 1, 1]),
-    P("Reading across the table shows how many extra photographs FreeNeRF is worth at this budget."));
+    P("Reading across the table shows how many extra photographs FreeNeRF is worth at this budget."), ...(D.figs.views ? figure("views", "Lego PSNR against the number of input views", 5.0) : []));
 }
 if (has("drums_A") && has("drums_D")) extra.push(S4("Reproduction Check on Drums"),
   P(`On Drums, the scene we set aside as a development check of the paper’s direction of effect, PSNR moves from ${f(C.drums_A.psnr)} to ${f(C.drums_D.psnr)} dB at 8 views.`));
@@ -328,6 +333,8 @@ const realText = () => {
   const out = [
     P(`Our first scene was a laptop on a cluttered desk. COLMAP posed ${c1.registered} of ${c1.images} photos (${(100 * c1.fraction).toFixed(0)}%, mean reprojection error ${f(c1.mean_reprojection_error_px)} px); the glossy screen and auto-exposure made the rest unmatchable. Vanilla NeRF at 8 views collapsed into the near-camera wall described in Section 1.2: the render is a blur, the depth map is empty and the opacity is 1 everywhere (Figure ${figNo + 1}). FreeNeRF removed the wall and recovered coarse structure: PSNR ${f(v1a.psnr)} → ${f(v1d.psnr)} dB and ${Math.round(100 * v1lp)}% of the LPIPS gap to the all-view model.`),
     ...figure("qual_real_v1", "Desk scene, held-out view: ground truth, vanilla, FreeNeRF (rows: colour, depth, opacity)", 4.0),
+    P(`The diagnostic Ω_M, the share of rendering weight in the first 20 samples of a ray, measures that wall directly (Figure ${figNo + 1}).`),
+    ...figure("omega", "Near-camera weight Ω_M for vanilla and FreeNeRF", 5.0),
   ];
   if (c2 && r2a && r2d) {
     out.push(P(`Learning from that, we captured a second, object-centred scene: a set of cubes on a matte table, photographed in two loops (Figure ${capFig}). COLMAP posed ${c2.registered} of ${c2.images} photos (${(100 * c2.fraction).toFixed(0)}%, ${f(c2.mean_reprojection_error_px)} px). At 8 views PSNR changes from ${f(r2a.psnr)} to ${f(r2d.psnr)} dB${g2 ? `, ρ = ${f(g2.rho_psnr)} [${f(g2.rho_psnr_lo)}, ${f(g2.rho_psnr_hi)}]` : ""}, against ${f(r2n.psnr)} dB with all views.`),
@@ -344,7 +351,12 @@ const ch4 = [
   S4("Main Result"),
   ...table("Main results at 8 input views (PSNR in dB; ρ with 95% bootstrap interval)", ["Scene", "Arm", "Seeds", "PSNR ↑", "SSIM ↑", "LPIPS ↓", "ρ"], mainRows, [1.1, 1.6, 0.6, 0.8, 0.8, 0.8, 1.3]),
   P(`FreeNeRF helps on Lego: +${f(gl.dpsnr_vs_A)} dB, recovering ρ = ${f(gl.rho_psnr)} of the gap, with an interval that excludes zero. The gain is real but smaller than the paper reports, and LPIPS gets slightly worse (${f(la.lpips_alex, 3)} → ${f(ld.lpips_alex, 3)}): the mask removes floaters but also delays fine texture, which our short schedule does not fully recover. The primary hypothesis H2 asked for ρ ≥ 0.30 and a 0.05 LPIPS improvement on two synthetic scenes; it is ${hyp.H2}.`),
-  ...figure("gap", "Gap recovery ρ per scene with bootstrap intervals"),
+  ...figure("rho", "Gap recovery ρ with 95% bootstrap intervals; dashed line: pre-declared target", 5.6),
+  P(`Averages can hide a lot. Figure ${figNo + 1} shows every held-out view: the FreeNeRF box sits above vanilla on Lego and clearly above it on our desk scene, while the all-view model shows how far there is still to go. Figure ${figNo + 2} pairs the two models view by view on Lego.`),
+  ...figure("perview", "PSNR of every held-out view for vanilla, FreeNeRF and the all-view model (seed 0)", 6.3),
+  ...figure("paired", "Per-view PSNR difference, FreeNeRF minus vanilla, on Lego", 5.6),
+  P(`Figure ${figNo + 1} places every run in the PSNR–LPIPS plane, which makes the LPIPS trade-off on Lego and the large gain on our scene visible at a glance.`),
+  ...figure("scatter", "All runs: PSNR against LPIPS, coloured by arm", 5.2),
   S4("Ablation: Which Half Does the Work?"),
   ...table("Lego ablation at 8 views (B and C: one seed)", ["Arm", "PSNR", "LPIPS", "ΔPSNR vs A", "ρ"], ablRows, [2, 1, 1, 1, 1]),
   ...figure("ablation", "Lego PSNR at 8 views for each arm; dashed line: 100-view model", 4.5),

@@ -61,8 +61,10 @@ print("runs", out["n_runs"], "has_v2", out["has_v2"], "cells", sorted(out["cells
 # figure sizes for the .docx builder
 from PIL import Image  # noqa: E402
 HERE = Path(__file__).parent
-paths = {"arch": "fig/arch.png", "method": "fig/method.png", "kaggle": "fig/kaggle.png", "capture2": "fig/capture2_sheet.jpg",
-         "ablation": "fig/ablation.png", "qual_lego": "../../results/figures/R5_qualitative_lego.png",
+paths = {"arch": "fig/pipeline.png", "method": "fig/trainstep.png", "kaggle": "fig/kaggle.png", "capture2": "fig/capture2_sheet.jpg",
+         "ablation": "fig/ablation2.png", "capture_flow": "fig/capture.png", "mask": "fig/mask_schedule.png", "perview": "fig/perview.png",
+         "rho": "fig/rho_forest.png", "scatter": "fig/psnr_lpips.png", "paired": "fig/paired_lego.png", "omega": "fig/omega.png",
+         "budget": "fig/budget.png", "views": "fig/views.png", "qual_lego": "../../results/figures/R5_qualitative_lego.png",
          "qual_real_v1": "../../results/real_v1_laptop/R5_qualitative_real.png",
          "qual_real_v2": "../../results/figures/R5_qualitative_real.png", "gap": "../../results/figures/R1_gap_recovery.png",
          "cross": "../figures/crosscheck_lego.png"}

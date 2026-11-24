@@ -271,19 +271,19 @@
  "n_runs": 17,
  "figs": {
   "arch": {
-   "path": "fig/arch.png",
-   "w": 1584,
-   "h": 371
+   "path": "fig/pipeline.png",
+   "w": 3700,
+   "h": 794
   },
   "method": {
-   "path": "fig/method.png",
-   "w": 481,
-   "h": 1141
+   "path": "fig/trainstep.png",
+   "w": 1229,
+   "h": 1303
   },
   "kaggle": {
    "path": "fig/kaggle.png",
-   "w": 1584,
-   "h": 177
+   "w": 1146,
+   "h": 1853
   },
   "capture2": {
    "path": "fig/capture2_sheet.jpg",
@@ -291,9 +291,49 @@
    "h": 640
   },
   "ablation": {
-   "path": "fig/ablation.png",
-   "w": 1280,
-   "h": 920
+   "path": "fig/ablation2.png",
+   "w": 1230,
+   "h": 757
+  },
+  "capture_flow": {
+   "path": "fig/capture.png",
+   "w": 3406,
+   "h": 306
+  },
+  "mask": {
+   "path": "fig/mask_schedule.png",
+   "w": 1255,
+   "h": 735
+  },
+  "perview": {
+   "path": "fig/perview.png",
+   "w": 1445,
+   "h": 783
+  },
+  "rho": {
+   "path": "fig/rho_forest.png",
+   "w": 1557,
+   "h": 788
+  },
+  "scatter": {
+   "path": "fig/psnr_lpips.png",
+   "w": 1207,
+   "h": 871
+  },
+  "paired": {
+   "path": "fig/paired_lego.png",
+   "w": 1284,
+   "h": 668
+  },
+  "omega": {
+   "path": "fig/omega.png",
+   "w": 1261,
+   "h": 690
+  },
+  "budget": {
+   "path": "fig/budget.png",
+   "w": 1514,
+   "h": 884
   },
   "qual_lego": {
    "path": "../../results/figures/R5_qualitative_lego.png",
