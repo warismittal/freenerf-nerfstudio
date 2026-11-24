@@ -1,0 +1,15 @@
+{
+  "ablation": ["Frequency mask carries the gain; occlusion loss alone adds little",
+               "  Both mask arms also worsen LPIPS slightly on Lego"],
+  "failure": ["Lego vanilla: floaters in the depth map, removed by the mask",
+              "Our scene: vanilla collapses to an opaque wall at the camera",
+              "  FreeNeRF removes the wall and recovers coarse structure",
+              "Chair: every arm, even 100 views, learned an empty field",
+              "  Random background did not fix it: a base-model failure"],
+  "changes": ["Free Kaggle T4 budget: 7000 iterations, no tuning runs",
+              "Dropped: RegNeRF comparator, view sweep, Drums check",
+              "Added: mixed precision, resumable runs, PyTorch cross-check",
+              "Primary hypothesis H2 refuted; reported as measured"],
+  "conclusion": ["FreeNeRF helps most where vanilla fails badly (our scene)",
+                 "On Lego the gain is real but small at this budget"]
+}

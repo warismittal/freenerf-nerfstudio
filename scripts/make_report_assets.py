@@ -79,7 +79,7 @@ def build(results: Path, out: Path) -> dict:
             if c is None:
                 continue
             gg = g(s, arm) if arm != "A" else None
-            rho = (f"{gg.rho_psnr:.2f} [{gg.rho_psnr_lo:.2f}, {gg.rho_psnr_hi:.2f}]" if gg is not None else "--")
+            rho = (f"{gg.rho_psnr:.2f} [{gg.rho_psnr_lo:.2f}, {gg.rho_psnr_hi:.2f}]" if gg is not None and gg.rho_psnr == gg.rho_psnr else "--")
             rows.append(f"{SCENE_NAME[s]} & {ARM_NAME[arm]} & {int(c.seeds)} & {pm(c.psnr, c.get('psnr_sd'))} & "
                         f"{pm(c.ssim, c.get('ssim_sd'), 3)} & {pm(c.get('lpips_alex'), c.get('lpips_alex_sd'), 3)} & {rho} \\\\")
         for _, d in dense.iterrows():
@@ -129,6 +129,8 @@ def build(results: Path, out: Path) -> dict:
             if c is not None:
                 macros.append(f"\\newcommand{{\\{macro_name(s, arm, 'psnr')}}}{{{f(c.psnr)}}}")
                 macros.append(f"\\newcommand{{\\{macro_name(s, arm, 'lpips')}}}{{{f(c.get('lpips_alex'), 3)}}}")
+                if c.get('omega_M') is not None and c.get('omega_M') == c.get('omega_M'):
+                    macros.append(f"\\newcommand{{\\{macro_name(s, arm, 'omega')}}}{{{f(c.get('omega_M'), 3)}}}")
         gg = g(s, "D")
         if gg is not None:
             macros.append(f"\\newcommand{{\\{macro_name(s, 'rho')}}}{{{f(gg.rho_psnr)}}}")

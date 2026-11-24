@@ -1,0 +1,307 @@
+{"run_id": "real_A_ndense_s0", "scene": "real", "arm": "A", "n": 48, "seed": 0, "iters": 7000, "frozen": {"A": {"lr": 0.0005}, "D": {"freq_end_frac": 0.7, "occ_weight": 0.01, "occ_num_samples": 20}, "E": {"ds_weight": 0.1, "ds_patch_size": 8}, "_meta": {"frozen": false, "note": "paper/default values; scripts/tune.py overwrites them, scripts/freeze_config.py stamps the result"}}, "rays": 4096, "amp": true, "python": "3.13.16", "host": "643e0f6d43cf", "git_commit": "f2f08e66c3e1acec4650fb3d3d2e0f4402c6f02a", "torch": "2.11.0+cu130", "gpu": "Tesla T4"}
+$ ns-train freenerf --data data/sparse/real_n48 --output-dir outputs --experiment-name real_A_ndense_s0 --timestamp main --max-num-iterations 7000 --machine.seed 0 --vis tensorboard --optimizers.fields.scheduler.max-steps 7000 --optimizers.fields.optimizer.lr 0.0005 --pipeline.model.background-color last_sample --mixed-precision True blender-data
+/usr/local/lib/python3.13/dist-packages/nerfstudio/field_components/activations.py:32: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd(cast_inputs=torch.float32)
+/usr/local/lib/python3.13/dist-packages/nerfstudio/field_components/activations.py:38: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+... (training progress lines trimmed) ...
+6750 (96.43%)       442.889 ms           1 m, 50 s            9.25 K                [0m
+6760 (96.57%)       443.268 ms           1 m, 46 s            9.24 K                [0m
+6770 (96.71%)       443.443 ms           1 m, 41 s            9.24 K                [0m
+6780 (96.86%)       443.765 ms           1 m, 37 s            9.23 K                [0m
+6790 (97.00%)       444.117 ms           1 m, 33 s            9.22 K                [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6760 (96.57%)       443.268 ms           1 m, 46 s            9.24 K                [0m
+6770 (96.71%)       443.443 ms           1 m, 41 s            9.24 K                [0m
+6780 (96.86%)       443.765 ms           1 m, 37 s            9.23 K                [0m
+6790 (97.00%)       444.117 ms           1 m, 33 s            9.22 K                [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6770 (96.71%)       443.443 ms           1 m, 41 s            9.24 K                [0m
+6780 (96.86%)       443.765 ms           1 m, 37 s            9.23 K                [0m
+6790 (97.00%)       444.117 ms           1 m, 33 s            9.22 K                [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6780 (96.86%)       443.765 ms           1 m, 37 s            9.23 K                [0m
+6790 (97.00%)       444.117 ms           1 m, 33 s            9.22 K                [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6790 (97.00%)       444.117 ms           1 m, 33 s            9.22 K                [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6800 (97.14%)       443.908 ms           1 m, 28 s            9.23 K                [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6810 (97.29%)       443.791 ms           1 m, 24 s            9.23 K                [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6820 (97.43%)       444.159 ms           1 m, 19 s            9.22 K                [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6830 (97.57%)       444.240 ms           1 m, 15 s            9.22 K                [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6840 (97.71%)       443.855 ms           1 m, 11 s            9.23 K                [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6850 (97.86%)       444.205 ms           1 m, 6 s             9.22 K                [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6860 (98.00%)       444.238 ms           1 m, 2 s             9.22 K                [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6870 (98.14%)       443.812 ms           57 s, 695.495 ms     9.23 K                [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+6960 (99.43%)       444.188 ms           17 s, 767.531 ms     9.22 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6880 (98.29%)       443.744 ms           53 s, 249.312 ms     9.23 K                [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+6960 (99.43%)       444.188 ms           17 s, 767.531 ms     9.22 K                [0m
+6970 (99.57%)       443.784 ms           13 s, 313.508 ms     9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6890 (98.43%)       443.612 ms           48 s, 797.327 ms     9.23 K                [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+6960 (99.43%)       444.188 ms           17 s, 767.531 ms     9.22 K                [0m
+6970 (99.57%)       443.784 ms           13 s, 313.508 ms     9.23 K                [0m
+6980 (99.71%)       443.607 ms           8 s, 872.140 ms      9.23 K                [0m
+
+[12A[1K
+Step (% Done)       Train Iter (time)    ETA (time)           Train Rays / Sec      [0m
+----------------------------------------------------------------------------------- [0m
+6900 (98.57%)       443.457 ms           44 s, 345.707 ms     9.24 K                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+6960 (99.43%)       444.188 ms           17 s, 767.531 ms     9.22 K                [0m
+6970 (99.57%)       443.784 ms           13 s, 313.508 ms     9.23 K                [0m
+6980 (99.71%)       443.607 ms           8 s, 872.140 ms      9.23 K                [0m
+6990 (99.86%)       443.862 ms           4 s, 438.620 ms      9.23 K                [0m
+
+[12A[1K
+Step (% Done)                                                                       [0m
+--------------------                                                                [0m
+6910 (98.71%)       443.509 ms           39 s, 915.771 ms     9.24 K                [0m
+6920 (98.86%)       443.241 ms           35 s, 459.262 ms     9.24 K                [0m
+6930 (99.00%)       443.654 ms           31 s, 55.811 ms      9.23 K                [0m
+6940 (99.14%)       444.201 ms           26 s, 652.044 ms     9.22 K                [0m
+6950 (99.29%)       444.083 ms           22 s, 204.171 ms     9.22 K                [0m
+6960 (99.43%)       444.188 ms           17 s, 767.531 ms     9.22 K                [0m
+6970 (99.57%)       443.784 ms           13 s, 313.508 ms     9.23 K                [0m
+6980 (99.71%)       443.607 ms           8 s, 872.140 ms      9.23 K                [0m
+6990 (99.86%)       443.862 ms           4 s, 438.620 ms      9.23 K                [0m
+6999 (99.99%)                                                                       [0m
+╭────────────────────────────── 🎉 Training Finished 🎉 ──────────────────────────────╮
+│                        ╷                                                            │
+│   Config File          │ outputs/real_A_ndense_s0/freenerf/main/config.yml          │
+│   Checkpoint Directory │ outputs/real_A_ndense_s0/freenerf/main/nerfstudio_models   │
+│                        ╵                                                            │
+╰─────────────────────────────────────────────────────────────────────────────────────╯
+Printing profiling stats, from longest to shortest duration in seconds
+VanillaPipeline.get_eval_loss_dict: 0.5012              
+Trainer.train_iteration: 0.4452              
+VanillaPipeline.get_train_loss_dict: 0.1886              
+Trainer.eval_iteration: 0.0004              
+$ python -m freenerf_ns.export --config outputs/real_A_ndense_s0/freenerf/main/config.yml --scene real --manifest manifests/real_n48.json --data-root data/blender400 --out outputs/real_A_ndense_s0/export --seed 0 --width 400 --height 400 --no-train
+/usr/local/lib/python3.13/dist-packages/nerfstudio/field_components/activations.py:32: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd(cast_inputs=torch.float32)
+/usr/local/lib/python3.13/dist-packages/nerfstudio/field_components/activations.py:38: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+Loading latest checkpoint from load_dir
+✅ Done loading checkpoint from outputs/real_A_ndense_s0/freenerf/main/nerfstudio_models/step-000006999.ckpt
+/usr/local/lib/python3.13/dist-packages/nerfstudio/cameras/cameras.py:601: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  fx, fy = self.fx[true_indices].squeeze(-1), self.fy[true_indices].squeeze(-1)  # (num_rays,)
+/usr/local/lib/python3.13/dist-packages/nerfstudio/cameras/cameras.py:602: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  cx, cy = self.cx[true_indices].squeeze(-1), self.cy[true_indices].squeeze(-1)  # (num_rays,)
+/usr/local/lib/python3.13/dist-packages/nerfstudio/cameras/cameras.py:669: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  c2w = self.camera_to_worlds[true_indices]
+/usr/local/lib/python3.13/dist-packages/nerfstudio/cameras/cameras.py:783: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  mask = (self.camera_type[true_indices] == CameraType.PERSPECTIVE.value).squeeze(-1)  # (num_rays)
+exported 14 test views to outputs/real_A_ndense_s0/export
+$ python -m evalkit.run_eval --run-dir outputs/real_A_ndense_s0 --run-id real_A_ndense_s0 --scene real --arm A --n 48 --seed 0 --iters 7000 --train-time-s 3159.6 --manifest manifests/real_n48.json --data-root data/blender400 --out results/runs --device cuda
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Downloading: "https://download.pytorch.org/models/vgg16-397923af.pth" to /root/.cache/torch/hub/checkpoints/vgg16-397923af.pth
+
+  0%|          | 0.00/528M [00:00<?, ?B/s]
+  4%|▎         | 19.2M/528M [00:00<00:02, 202MB/s]
+  8%|▊         | 41.6M/528M [00:00<00:02, 221MB/s]
+ 12%|█▏        | 63.6M/528M [00:00<00:02, 225MB/s]
+ 16%|█▌        | 85.1M/528M [00:00<00:02, 204MB/s]
+ 20%|█▉        | 105M/528M [00:00<00:02, 198MB/s] 
+ 23%|██▎       | 124M/528M [00:00<00:02, 198MB/s]
+ 27%|██▋       | 143M/528M [00:00<00:02, 199MB/s]
+ 31%|███       | 163M/528M [00:00<00:01, 200MB/s]
+ 34%|███▍      | 182M/528M [00:00<00:01, 200MB/s]
+ 38%|███▊      | 201M/528M [00:01<00:01, 200MB/s]
+ 42%|████▏     | 220M/528M [00:01<00:01, 200MB/s]
+ 45%|████▌     | 239M/528M [00:01<00:01, 199MB/s]
+ 49%|████▉     | 258M/528M [00:01<00:01, 200MB/s]
+ 53%|█████▎    | 278M/528M [00:01<00:01, 200MB/s]
+ 56%|█████▌    | 297M/528M [00:01<00:01, 200MB/s]
+ 60%|█████▉    | 316M/528M [00:01<00:01, 200MB/s]
+ 63%|██████▎   | 335M/528M [00:01<00:01, 200MB/s]
+ 67%|██████▋   | 354M/528M [00:01<00:00, 199MB/s]
+ 71%|███████   | 373M/528M [00:01<00:00, 199MB/s]
+ 74%|███████▍  | 392M/528M [00:02<00:00, 199MB/s]
+ 78%|███████▊  | 412M/528M [00:02<00:00, 199MB/s]
+ 82%|████████▏ | 430M/528M [00:02<00:00, 199MB/s]
+ 85%|████████▌ | 450M/528M [00:02<00:00, 199MB/s]
+ 89%|████████▉ | 469M/528M [00:02<00:00, 199MB/s]
+ 92%|█████████▏| 488M/528M [00:02<00:00, 200MB/s]
+ 96%|█████████▌| 507M/528M [00:02<00:00, 201MB/s]
+100%|█████████▉| 527M/528M [00:02<00:00, 201MB/s]
+100%|██████████| 528M/528M [00:02<00:00, 201MB/s]
+real_A_ndense_s0: test PSNR 18.10 dB over 14 views
+TRAIN_SECONDS=3159.6

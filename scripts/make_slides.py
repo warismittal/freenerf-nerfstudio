@@ -84,7 +84,7 @@ def build(nums: dict, iters: dict, extra: dict) -> Presentation:
         "Base: nerfstudio vanilla-nerf (reused)",
         "Frequency mask: open encoding bands linearly over 70% of training",
         "Occlusion loss: penalise density in the first 20 samples, weight 0.01",
-        "Comparator: RegNeRF depth smoothness on unseen-pose patches",
+        "Ablation: mask only (B) and occlusion only (C)",
         "Separate evaluator: PSNR, SSIM, LPIPS, rho, paired bootstrap"])
     add_slide(prs, "Setup", [
         "NeRF-synthetic Lego and Chair, 400x400, DietNeRF 8-view split",
@@ -92,22 +92,24 @@ def build(nums: dict, iters: dict, extra: dict) -> Presentation:
         f"{I} iterations for every arm, 4096 rays per batch"
         + (", mixed precision" if iters.get("amp") else ""),
         f"Budget rule: {fmt(iters.get('s_per_iter'), 3)} s/iter measured on a Kaggle T4",
-        "Seeds fixed and logged; 3 seeds for the main comparison"])
+        "Seeds fixed and logged; Lego: 3 vanilla and 2 FreeNeRF seeds"])
     rows = []
     for s in scenes:
         a, d, dn, g = cell(nums, s, "A"), cell(nums, s, "D"), dense(nums, s), gap(nums, s)
         rows.append(f"{s.capitalize()}: vanilla {fmt(a['psnr'])} dB -> FreeNeRF {fmt(d['psnr']) if d else '--'} dB")
         rows.append(f"  LPIPS {fmt(a.get('lpips_alex'), 3)} -> {fmt(d.get('lpips_alex'), 3) if d else '--'}"
                     + (f"; 100 views {fmt(dn['psnr'])} dB" if dn else ""))
-        if g:
+        if g and g.get('rho_psnr') == g.get('rho_psnr') and g.get('rho_psnr') is not None:
             rows.append(f"  rho = {fmt(g['rho_psnr'])} [{fmt(g['rho_psnr_lo'])}, {fmt(g['rho_psnr_hi'])}]")
+        elif d and dn and abs(a['psnr'] - dn['psnr']) < 0.01:
+            rows.append("  collapsed in every arm (see failure analysis)")
     add_slide(prs, "Main result: 8 input views", rows[:9])
     ab = []
     for s in ("lego", "chair"):
         parts = []
         for arm, name in (("B", "mask only"), ("C", "occlusion only"), ("D", "both")):
             g = gap(nums, s, arm)
-            if g:
+            if g and (s != "chair"):
                 parts.append(f"{name} {g['dpsnr_vs_A']:+.2f}")
         if parts:
             ab.append(f"{s.capitalize()} dPSNR vs vanilla: " + ", ".join(parts))

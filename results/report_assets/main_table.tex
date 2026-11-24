@@ -1,0 +1,17 @@
+\begin{tabular}{llccccc}
+\toprule
+Scene & Method & Seeds & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & $\rho_\mathrm{PSNR}$ [95\% CI] \\
+\midrule
+Lego & Vanilla (tuned) & 3 & 22.53$\pm$0.39 & 0.828$\pm$0.004 & 0.129$\pm$0.008 & -- \\
+Lego & FreeNeRF (mask+occ) & 2 & 23.01$\pm$0.11 & 0.819$\pm$0.000 & 0.149$\pm$0.001 & 0.17 [0.03, 0.30] \\
+Lego & Vanilla, all 100 views & 1 & 25.31 & 0.857 & 0.102 & -- \\
+\midrule
+Chair & Vanilla (tuned) & 1 & 14.13 & 0.815 & 0.396 & -- \\
+Chair & FreeNeRF (mask+occ) & 1 & 14.13 & 0.815 & 0.396 & nan [nan, nan] \\
+Chair & Vanilla, all 100 views & 1 & 14.13 & 0.815 & 0.396 & -- \\
+\midrule
+Real & Vanilla (tuned) & 1 & 11.17 & 0.391 & 0.968 & -- \\
+Real & FreeNeRF (mask+occ) & 1 & 12.65 & 0.304 & 0.788 & 0.21 [0.09, 0.33] \\
+Real & Vanilla, all 48 views & 1 & 18.10 & 0.558 & 0.531 & -- \\
+\bottomrule
+\end{tabular}

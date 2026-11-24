@@ -1,0 +1,11 @@
+{
+  "s_per_iter": 0.4011,
+  "iters": 7000,
+  "amp": true,
+  "rays": 4096,
+  "budget_gpu_h": 30.0,
+  "runs": 30,
+  "eval_min": 8.0,
+  "gpu": "0",
+  "measured_at": "2026-11-24 08:25:27"
+}

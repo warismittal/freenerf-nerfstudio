@@ -1,0 +1,39 @@
+{
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "vanilla collapses at 8 views: G>=8 dB and test PSNR<=20 dB on at least one synthetic scene",
+      "status": "refuted"
+    },
+    {
+      "id": "H2",
+      "primary": true,
+      "text": "FreeNeRF rescues: rho_PSNR>=0.30 (CI excludes 0) and LPIPS lower by >=0.05 on both Lego and Chair",
+      "status": "refuted"
+    },
+    {
+      "id": "H3",
+      "text": "dissociation: B gives >=60% of D's gain; C cuts Omega_M by >=50% but gains <1 dB",
+      "status": "unresolved"
+    },
+    {
+      "id": "H4",
+      "text": "order matters: X1 at least 1 dB below B",
+      "status": "unresolved"
+    },
+    {
+      "id": "H5",
+      "text": "smoothness blurs and costs: R_hi(E)<R_hi(D) on Lego and E takes >=1.3x D's training time",
+      "status": "unresolved"
+    },
+    {
+      "id": "H6",
+      "text": "view-equivalence: N_eq(D, 8) >= 16 on both synthetic scenes",
+      "status": "unresolved"
+    }
+  ],
+  "verdict": {
+    "verdict": "pending",
+    "reason": "development-scene runs (E1) missing"
+  }
+}
