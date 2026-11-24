@@ -335,6 +335,11 @@
    "w": 1514,
    "h": 884
   },
+  "timeline": {
+   "path": "fig/timeline.png",
+   "w": 1284,
+   "h": 460
+  },
   "qual_lego": {
    "path": "../../results/figures/R5_qualitative_lego.png",
    "w": 2040,

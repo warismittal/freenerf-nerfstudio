@@ -292,6 +292,9 @@ const ch3 = [
   P("", { after: 120 }),
   H2("3.6 Testing"),
   P("The code base has 74 automated tests: unit tests for the mask schedule, the occlusion loss and every metric, and integration tests that build the train/test split, run a tiny training job and check that the evaluator reproduces known values. Our PyTorch cross-check has its own test suite. Every run log stores the git commit, seed, GPU, iteration count and training time."),
+  H2("3.7 Project Timeline"),
+  P(`The work was spread over several weeks (Figure ${figNo + 1}); PROJECT_LOG.md in the repository lists every step with the evidence for its date.`),
+  ...figure("timeline", "Project timeline", 6.3),
 ];
 
 // ---------------------------------------------------------------- chapter 4

@@ -307,7 +307,23 @@ def chart_budget(runs):
     plt.close(fig)
 
 
+def chart_timeline():
+    ev = [("Oct", "Proposal, mapping,\nflowcharts"), ("20 Nov", "PyTorch cross-check\n(Tanishq's PC)"), ("23 Nov", "nerfstudio method\n+ evaluation kit"),
+          ("24 Nov", "Desk capture,\n14 Kaggle runs"), ("25 Nov", "Cubes capture,\novernight runs"), ("25 Nov", "Report and\nslides")]
+    fig, ax = plt.subplots(figsize=(7.2, 2.2))
+    ax.axhline(0, color=INK, lw=1.5)
+    for i, (d, t) in enumerate(ev):
+        ax.scatter(i, 0, s=160, color=ORANGE if i in (1, 4) else GREEN, zorder=3, edgecolor="white", linewidth=1.5)
+        ax.text(i, 0.35, d, ha="center", fontsize=10, fontweight="bold")
+        ax.text(i, -0.35, t, ha="center", va="top", fontsize=9)
+    ax.set_xlim(-0.6, len(ev) - 0.4); ax.set_ylim(-1.4, 0.8); ax.axis("off")
+    ax.set_title("Project timeline (from git history, file and photo timestamps)", loc="left", fontweight="bold", fontsize=11)
+    fig.savefig(OUT / "timeline.png")
+    plt.close(fig)
+
+
 def main():
+    chart_timeline()
     diagrams()
     runs = load_runs()
     chart_rho.has_v2 = any(r["scene"] == "cubes" for r in runs)
