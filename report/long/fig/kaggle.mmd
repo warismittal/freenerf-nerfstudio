@@ -1,0 +1,9 @@
+flowchart LR
+  g[GitHub repo] --> k[Kaggle notebook<br/>2x Tesla T4]
+  ds[Kaggle datasets:<br/>Blender scenes, our photos] --> k
+  k --> ci[choose_iters.py<br/>measure s/iter, set budget]
+  ci --> rs[run_all.py<br/>2 GPU shards, resume, deadline]
+  rs --> st[stage_outputs:<br/>previews + PROGRESS.md]
+  rs --> ev[evalkit: metrics + bootstrap]
+  ev --> z[results.zip]
+  z --> rep[report + slides<br/>generated from numbers]

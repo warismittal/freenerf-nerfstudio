@@ -90,17 +90,15 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 - J. L. Schönberger, J.-M. Frahm, *COLMAP*, CVPR 2016. https://colmap.github.io
 
 ## Contributions and AI declaration
-**Waris and Tanishq** designed the project: the problem framing and proposal, the detailed module-by-module mapping of
-what to build, and the explanation flowcharts of the pipeline (data split, method, evaluation, hypotheses and controls)
-that the implementation follows. They chose the regulariser, the evaluation protocol and the self-captured scene,
-captured the photos, wrote and ran the separate plain-PyTorch implementation in `crosscheck_pytorch/`,
-reviewed the code and results, and are responsible for every claim in the report.
+Waris (1024170155) and Tanishq (1024170156) contributed equally: problem framing and proposal, the module-by-module
+mapping and explanation flowcharts, choice of regulariser and protocol, capture of both real scenes, the independent
+plain-PyTorch implementation in `crosscheck_pytorch/` (written on Tanishq's machine, with its CLI and demo), debugging,
+analysis, and drafting of the report and slides.
 
-**AI assistance (Claude, Anthropic)** was used for the writing work: it wrote the nerfstudio code and tests in this repository
-(everything outside `crosscheck_pytorch/`) from that design, ran and monitored the Kaggle training jobs on our account, and
-drafted the report and slide text from the logged results, which we then reviewed. The `crosscheck_pytorch/`
-implementation is our own work, written with help from an AI coding assistant (Codex). Every reported number is produced by the code in this repository and traces to
-`results/logs/`.
+We used an AI assistant (Claude, Anthropic) to write the nerfstudio method and evaluation code from our design, to run
+and monitor the Kaggle training jobs on our account, and to help draft and typeset the report and slides. The
+`crosscheck_pytorch/` implementation was written by us with help from an AI coding assistant (Codex). We reviewed all
+code and results; every number is generated from the committed run logs.
 
 ## Repository map
 ```

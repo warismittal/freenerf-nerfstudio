@@ -1,0 +1,324 @@
+{
+ "iters": {
+  "s_per_iter": 0.4011,
+  "iters": 7000,
+  "amp": true,
+  "rays": 4096,
+  "budget_gpu_h": 30.0,
+  "runs": 30,
+  "eval_min": 8.0,
+  "gpu": "0",
+  "measured_at": "2026-11-24 08:25:27"
+ },
+ "cells": {
+  "lego_A": {
+   "psnr": 22.530259064247662,
+   "psnr_sd": 0.3892869280084016,
+   "ssim": 0.8284599119529917,
+   "lpips_alex": 0.1294976781805356,
+   "seeds": 3,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "lego_B": {
+   "psnr": 23.156522909346467,
+   "psnr_sd": null,
+   "ssim": 0.82085107581783,
+   "lpips_alex": 0.1458777201175689,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "lego_C": {
+   "psnr": 22.7197379029106,
+   "psnr_sd": null,
+   "ssim": 0.8288594493280804,
+   "lpips_alex": 0.1264033803343772,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "lego_D": {
+   "psnr": 23.0069828920289,
+   "psnr_sd": 0.1093205239191525,
+   "ssim": 0.8194151154603995,
+   "lpips_alex": 0.1487623691558837,
+   "seeds": 2,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "lego_dense": {
+   "psnr": 25.311873807999923,
+   "psnr_sd": null,
+   "ssim": 0.8573672154527016,
+   "lpips_alex": 0.1017020499706268,
+   "seeds": 1,
+   "omega_M": null,
+   "n": 100
+  },
+  "chair_A": {
+   "psnr": 14.133927369728356,
+   "psnr_sd": null,
+   "ssim": 0.815212613366869,
+   "lpips_alex": 0.396159850358963,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "chair_D": {
+   "psnr": 14.133927369728356,
+   "psnr_sd": null,
+   "ssim": 0.815212613366869,
+   "lpips_alex": 0.396159850358963,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "chair_dense": {
+   "psnr": 14.133927369728356,
+   "psnr_sd": null,
+   "ssim": 0.815212613366869,
+   "lpips_alex": 0.396159850358963,
+   "seeds": 1,
+   "omega_M": null,
+   "n": 100
+  },
+  "real_A": {
+   "psnr": 11.173509971391551,
+   "psnr_sd": null,
+   "ssim": 0.3905098064527167,
+   "lpips_alex": 0.9676455174173628,
+   "seeds": 1,
+   "omega_M": 0.3271047905138857,
+   "n": 8
+  },
+  "real_D": {
+   "psnr": 12.64852745292943,
+   "psnr_sd": null,
+   "ssim": 0.3042281065117099,
+   "lpips_alex": 0.787873604467937,
+   "seeds": 1,
+   "omega_M": 0.0019862206249755,
+   "n": 8
+  },
+  "real_dense": {
+   "psnr": 18.102876787815315,
+   "psnr_sd": null,
+   "ssim": 0.5576262002133638,
+   "lpips_alex": 0.5305832688297544,
+   "seeds": 1,
+   "omega_M": null,
+   "n": 48
+  }
+ },
+ "gaps": {
+  "lego_B": {
+   "scene": "lego",
+   "arm": "B",
+   "gap_dB": 2.781614743752261,
+   "gap_ok": false,
+   "rho_psnr": 0.2251439910956202,
+   "rho_psnr_lo": 0.1070326937873559,
+   "rho_psnr_hi": 0.339469744653071,
+   "rho_lpips": -0.5893028145769352,
+   "rho_lpips_lo": -1.3660548380252204,
+   "rho_lpips_hi": -0.1861461143359759,
+   "dpsnr_vs_A": 0.626263845098805
+  },
+  "lego_C": {
+   "scene": "lego",
+   "arm": "C",
+   "gap_dB": 2.781614743752261,
+   "gap_ok": false,
+   "rho_psnr": 0.0681182895972652,
+   "rho_psnr_lo": -0.0390664860828288,
+   "rho_psnr_hi": 0.1886246156982311,
+   "rho_lpips": 0.1113231844515491,
+   "rho_lpips_lo": -0.1354159141835482,
+   "rho_lpips_hi": 0.3304137927254855,
+   "dpsnr_vs_A": 0.1894788386629393
+  },
+  "lego_D": {
+   "scene": "lego",
+   "arm": "D",
+   "gap_dB": 2.781614743752261,
+   "gap_ok": false,
+   "rho_psnr": 0.1713838441689286,
+   "rho_psnr_lo": 0.0348812365306688,
+   "rho_psnr_hi": 0.3019703739256492,
+   "rho_lpips": -0.6930834888804744,
+   "rho_lpips_lo": -1.5766950187530218,
+   "rho_lpips_hi": -0.253500575322918,
+   "dpsnr_vs_A": 0.4767238277812318
+  },
+  "chair_D": {
+   "scene": "chair",
+   "arm": "D",
+   "gap_dB": 0.0,
+   "gap_ok": false,
+   "rho_psnr": null,
+   "rho_psnr_lo": null,
+   "rho_psnr_hi": null,
+   "rho_lpips": null,
+   "rho_lpips_lo": null,
+   "rho_lpips_hi": null,
+   "dpsnr_vs_A": 0.0
+  },
+  "real_D": {
+   "scene": "real",
+   "arm": "D",
+   "gap_dB": 6.929366816423762,
+   "gap_ok": true,
+   "rho_psnr": 0.2128646845541267,
+   "rho_psnr_lo": 0.0941610226018748,
+   "rho_psnr_hi": 0.3306783383466392,
+   "rho_lpips": 0.4113187847506138,
+   "rho_lpips_lo": 0.3300238665545514,
+   "rho_lpips_hi": 0.4798515545397906,
+   "dpsnr_vs_A": 1.4750174815378774
+  }
+ },
+ "hyp": [
+  {
+   "id": "H1",
+   "text": "vanilla collapses at 8 views: G>=8 dB and test PSNR<=20 dB on at least one synthetic scene",
+   "status": "refuted"
+  },
+  {
+   "id": "H2",
+   "primary": true,
+   "text": "FreeNeRF rescues: rho_PSNR>=0.30 (CI excludes 0) and LPIPS lower by >=0.05 on both Lego and Chair",
+   "status": "refuted"
+  },
+  {
+   "id": "H3",
+   "text": "dissociation: B gives >=60% of D's gain; C cuts Omega_M by >=50% but gains <1 dB",
+   "status": "unresolved"
+  },
+  {
+   "id": "H4",
+   "text": "order matters: X1 at least 1 dB below B",
+   "status": "unresolved"
+  },
+  {
+   "id": "H5",
+   "text": "smoothness blurs and costs: R_hi(E)<R_hi(D) on Lego and E takes >=1.3x D's training time",
+   "status": "unresolved"
+  },
+  {
+   "id": "H6",
+   "text": "view-equivalence: N_eq(D, 8) >= 16 on both synthetic scenes",
+   "status": "unresolved"
+  }
+ ],
+ "verdict": {
+  "verdict": "pending",
+  "reason": "development-scene runs (E1) missing"
+ },
+ "real_v1": {
+  "real_A_n8_s0": {
+   "psnr": 11.173509971391555,
+   "ssim": 0.39050980645271677,
+   "fg_psnr": 11.173509971391555,
+   "lpips_alex": 0.9676455174173627,
+   "lpips_vgg": 0.8039586927209582,
+   "average": 0.3866934233096515,
+   "train_min": 52,
+   "omega_M": 0.32710479051388575
+  },
+  "real_A_ndense_s0": {
+   "psnr": 18.102876787815315,
+   "ssim": 0.5576262002133638,
+   "fg_psnr": 18.102876787815315,
+   "lpips_alex": 0.5305832688297544,
+   "lpips_vgg": 0.5851838759013585,
+   "average": 0.17801445046367761,
+   "train_min": 53,
+   "omega_M": null
+  },
+  "real_D_n8_s0": {
+   "psnr": 12.648527452929429,
+   "ssim": 0.3042281065117099,
+   "fg_psnr": 12.648527452929429,
+   "lpips_alex": 0.787873604467937,
+   "lpips_vgg": 0.749031160558973,
+   "average": 0.3322382548529603,
+   "train_min": 52,
+   "omega_M": 0.001986220624975525
+  }
+ },
+ "colmap_v1": {
+  "tool": "pycolmap",
+  "images": 76,
+  "registered": 62,
+  "fraction": 0.816,
+  "mean_reprojection_error_px": 0.626,
+  "focal_px": 769.8,
+  "k1": -0.0151,
+  "acceptance": false
+ },
+ "colmap_v2": {
+  "tool": "pycolmap",
+  "images": 76,
+  "registered": 62,
+  "fraction": 0.816,
+  "mean_reprojection_error_px": 0.626,
+  "focal_px": 769.8,
+  "k1": -0.0151,
+  "acceptance": false
+ },
+ "has_v2": false,
+ "n_runs": 17,
+ "figs": {
+  "arch": {
+   "path": "fig/arch.png",
+   "w": 1584,
+   "h": 371
+  },
+  "method": {
+   "path": "fig/method.png",
+   "w": 481,
+   "h": 1141
+  },
+  "kaggle": {
+   "path": "fig/kaggle.png",
+   "w": 1584,
+   "h": 177
+  },
+  "capture2": {
+   "path": "fig/capture2_sheet.jpg",
+   "w": 1440,
+   "h": 640
+  },
+  "ablation": {
+   "path": "fig/ablation.png",
+   "w": 1280,
+   "h": 920
+  },
+  "qual_lego": {
+   "path": "../../results/figures/R5_qualitative_lego.png",
+   "w": 2040,
+   "h": 1258
+  },
+  "qual_real_v1": {
+   "path": "../../results/real_v1_laptop/R5_qualitative_real.png",
+   "w": 1223,
+   "h": 1258
+  },
+  "qual_real_v2": {
+   "path": "../../results/figures/R5_qualitative_real.png",
+   "w": 1223,
+   "h": 1258
+  },
+  "gap": {
+   "path": "../../results/figures/R1_gap_recovery.png",
+   "w": 1836,
+   "h": 648
+  },
+  "cross": {
+   "path": "../figures/crosscheck_lego.png",
+   "w": 1040,
+   "h": 870
+  }
+ }
+}
