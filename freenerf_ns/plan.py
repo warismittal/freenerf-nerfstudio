@@ -61,7 +61,7 @@ def select(runs: List[Run], only: Optional[str] = None, scene: Optional[str] = N
         wanted = {x.strip() for x in only.split(",")}
         out = [r for r in out if r.exp in wanted]
     if scene:
-        out = [r for r in out if r.scene == scene]
+        out = [r for r in out if r.scene in scene.split(",")]
     return out
 
 
