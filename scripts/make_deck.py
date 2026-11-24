@@ -22,16 +22,46 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "report/long/fig"
-BEIGE, DARK, INK, LIGHT, MID = (RGBColor(0xE4, 0xDD, 0xCF), RGBColor(0x26, 0x26, 0x26),
-                                RGBColor(0x1E, 0x1E, 0x1E), RGBColor(0xEE, 0xE8, 0xDC), RGBColor(0x6B, 0x66, 0x5E))
-HEAD, BODY = "Impact", "Arial"
+# navy / white "creative studio" palette: BEIGE is the light slide background, DARK the navy one
+BEIGE, DARK, INK, LIGHT, MID = (RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0x1F, 0x35, 0x57),
+                                RGBColor(0x1B, 0x24, 0x33), RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0x5B, 0x6B, 0x85))
+SOFT, PALE = RGBColor(0xA9, 0xB8, 0xD6), RGBColor(0xE9, 0xED, 0xF3)
+HEAD, BODY = "Arial", "Arial"
 MIN_PT = 24
+
+
+def _disc(slide, x, y, d, color):
+    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(d), Inches(d))
+    c.fill.solid()
+    c.fill.fore_color.rgb = color
+    c.line.fill.background()
+    return c
 
 
 def bg(slide, color):
     f = slide.background.fill
     f.solid()
     f.fore_color.rgb = color
+    if color == BEIGE:          # light slide: navy and soft-blue discs bleeding off the edges
+        _disc(slide, 11.9, -0.9, 2.2, DARK)
+        _disc(slide, -0.7, 6.6, 1.5, SOFT)
+    else:                       # navy slide: lighter navy disc bottom-right
+        _disc(slide, 11.6, 6.0, 2.4, RGBColor(0x2C, 0x46, 0x6E))
+
+
+def circle_image(src, out, size=900, crop=None):
+    from PIL import Image, ImageDraw
+    im = Image.open(src).convert("RGB")
+    if crop:
+        im = im.crop(crop)
+    side = min(im.size)
+    im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2)).resize((size, size))
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+    out_im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out_im.paste(im, (0, 0), mask)
+    out_im.save(out)
+    return out
 
 
 def text(slide, x, y, w, h, s, size=26, color=INK, font=BODY, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
@@ -50,8 +80,13 @@ def text(slide, x, y, w, h, s, size=26, color=INK, font=BODY, bold=False, align=
     return tb
 
 
-def title(slide, s, color=INK, size=60, y=0.45):
-    return text(slide, 0.7, y, 11.5, 1.2, s.upper(), size=size, color=color, font=HEAD)
+def title(slide, s, color=INK, size=44, y=0.5):
+    tb = text(slide, 0.7, y, 11.0, 1.0, s, size=size, color=color, font=HEAD, bold=True)
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.72), Inches(y + 1.0), Inches(0.9), Inches(0.08))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = SOFT if color == LIGHT else DARK
+    bar.line.fill.background()
+    return tb
 
 
 def picture(slide, path, x, y, w=None, h=None):
@@ -66,11 +101,11 @@ def picture(slide, path, x, y, w=None, h=None):
 
 
 def stat(slide, x, y, big, small, color=INK, sub=MID):
-    text(slide, x, y, 3.0, 1.1, big, 54, color, HEAD)
+    text(slide, x, y, 3.0, 1.1, big, 48, color, HEAD, bold=True)
     text(slide, x, y + 1.05, 3.0, 1.0, small, 24, sub)
 
 
-def circle_num(slide, x, y, n, fill=LIGHT, fg=DARK):
+def circle_num(slide, x, y, n, fill=SOFT, fg=DARK):
     c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(0.9), Inches(0.9))
     c.fill.solid()
     c.fill.fore_color.rgb = fill
@@ -174,13 +209,18 @@ def build(results: Path, out: Path):
     I = f"{int(it['iters']):,}"
 
     # 1 title
-    s = prs.slides.add_slide(blank); bg(s, DARK)
-    text(s, 0.7, 0.5, 9, 0.6, "UCS532 COMPUTER VISION  ·  PROBLEM 16", 24, LIGHT)
-    text(s, 0.7, 1.4, 12, 2.0, "SPARSE-VIEW NERF", 110, LIGHT, HEAD)
-    text(s, 0.7, 3.25, 12, 1.2, "WITH A FREQUENCY PRIOR", 54, LIGHT, HEAD)
-    text(s, 0.7, 5.5, 4.2, 1.2, ["Waris", "1024170155"], 24, LIGHT)
-    text(s, 4.9, 5.5, 4.2, 1.2, ["Tanishq", "1024170156"], 24, LIGHT)
-    text(s, 9.1, 5.5, 4.0, 1.2, ["Guide", "Dr. Shailendra Tiwari"], 24, LIGHT)
+    s = prs.slides.add_slide(blank)
+    s.background.fill.solid(); s.background.fill.fore_color.rgb = BEIGE
+    panel = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0.5), Inches(4.6), Inches(6.5))
+    panel.fill.solid(); panel.fill.fore_color.rgb = DARK; panel.line.fill.background()
+    work = out.parent / "deck_assets"; work.mkdir(parents=True, exist_ok=True)
+    hero = circle_image(results / "previews/lego_D_n8_s0.png", work / "hero.png", crop=(400, 0, 800, 400))
+    _disc(s, 1.0, 1.0, 5.6, PALE)
+    picture(s, hero, 1.2, 1.2, w=5.2)
+    text(s, 7.2, 1.6, 6.0, 0.6, "UCS532  ·  PROBLEM 16", 24, MID)
+    text(s, 7.2, 2.2, 6.0, 1.0, "Sparse-View NeRF", 48, INK, HEAD, bold=True)
+    text(s, 7.2, 3.15, 6.0, 1.0, "with a Frequency Prior", 36, INK)
+    text(s, 7.2, 4.5, 6.0, 1.6, ["Waris 1024170155  ·  Tanishq 1024170156", "Guide: Dr. Shailendra Tiwari"], 24, MID)
 
     # 2 problem
     s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "The problem")
