@@ -164,12 +164,12 @@ const ack = [
 
 const absText = () => {
   const real = c2 && r2a && r2d
-    ? `On our second self-captured scene (${c2.registered} of ${c2.images} photos posed) PSNR changes from ${f(r2a.psnr)} to ${f(r2d.psnr)} dB${g2 ? ` (ρ = ${f(g2.rho_psnr)})` : ""}.`
+    ? `On our second scene (mirror cubes, ${c2.registered} of ${c2.images} photos posed) FreeNeRF removes the wall again but PSNR barely moves (${f(r2a.psnr)} → ${f(r2d.psnr)} dB): the geometry behind it is still wrong.`
     : "";
   return [
     P("Neural Radiance Fields (NeRF) turn a set of posed photographs into a 3D scene that can be rendered from new viewpoints. With 100 photographs the results are sharp; with 8 the model fits the training views but fails from new angles, producing floating blobs (“floaters”) and haze. FreeNeRF proposes two small changes that need no extra data or networks: a frequency mask that opens the positional encoding gradually during training, and an occlusion loss that discourages density right in front of the camera."),
     P(`We re-implemented FreeNeRF as a nerfstudio method and asked one measurable question: how much of the gap between an 8-view and a 100-view model does it recover? We answer with a gap-recovery ratio ρ and paired bootstrap confidence intervals, a 2×2 ablation of FreeNeRF’s two terms, two scenes we captured ourselves and posed with COLMAP, and an independent plain-PyTorch implementation as a cross-check. All runs share one budget of ${Number(it.iters).toLocaleString("en-US")} iterations on a free Kaggle Tesla T4.`),
-    P(`On Lego at 8 views FreeNeRF raises PSNR from ${f(la.psnr)} to ${f(ld.psnr)} dB against ${f(lden.psnr)} dB for the 100-view model, recovering ρ = ${f(gl.rho_psnr)} [${f(gl.rho_psnr_lo)}, ${f(gl.rho_psnr_hi)}] of the gap; the ablation shows that the frequency mask alone carries the gain. On our first captured scene vanilla NeRF collapses into an opaque wall at the camera and FreeNeRF removes it (PSNR ${f(v1a.psnr)} → ${f(v1d.psnr)} dB, ${Math.round(100 * v1lp)}% of the LPIPS gap recovered). ${real} The pre-declared primary hypothesis (ρ ≥ 0.30 and a 0.05 LPIPS gain on two synthetic scenes) is not met, and one scene (Chair) failed for every arm; both are reported as measured.`),
+    P(`On Lego at 8 views FreeNeRF raises PSNR from ${f(la.psnr)} to ${f(ld.psnr)} dB against ${f(lden.psnr)} dB for the 100-view model, recovering ρ = ${f(gl.rho_psnr)} [${f(gl.rho_psnr_lo)}, ${f(gl.rho_psnr_hi)}] of the gap; the ablation shows that the frequency mask alone carries the gain. With only 4 views the effect is far larger: vanilla collapses to ${f(C.lego_A_n4.psnr)} dB and FreeNeRF keeps ${f(C.lego_D_n4.psnr)} dB. RegNeRF’s smoothness prior, run as a comparator, scores ${f(C.lego_E.psnr)} dB. On our first captured scene vanilla NeRF collapses into an opaque wall at the camera and FreeNeRF removes it (PSNR ${f(v1a.psnr)} → ${f(v1d.psnr)} dB, ${Math.round(100 * v1lp)}% of the LPIPS gap recovered). ${real} The pre-declared primary hypothesis (ρ ≥ 0.30 and a 0.05 LPIPS gain on two synthetic scenes) is not met, and two scenes (Chair, Drums) failed for every arm; all of this is reported as measured.`),
     R("**Keywords:** Neural Radiance Fields, few-shot view synthesis, frequency regularisation, nerfstudio, COLMAP, reproducibility."),
   ];
 };
@@ -342,10 +342,10 @@ const mainRows = [
   ["Desk (ours)", "FreeNeRF (D)", 1, f(v1d.psnr), f(v1d.ssim, 3), f(v1d.lpips_alex, 3), f(v1rho)],
   ["Desk (ours)", "Vanilla, all views", 1, f(v1n.psnr), f(v1n.ssim, 3), f(v1n.lpips_alex, 3), "–"],
 ];
-if (r2a && r2d && r2n) mainRows.push(
+if (r2a && r2d) mainRows.push(
   ["Cubes (ours)", "Vanilla (A)", 1, f(r2a.psnr), f(r2a.ssim, 3), f(r2a.lpips_alex, 3), "–"],
-  ["Cubes (ours)", "FreeNeRF (D)", 1, f(r2d.psnr), f(r2d.ssim, 3), f(r2d.lpips_alex, 3), g2 ? `${f(g2.rho_psnr)} [${f(g2.rho_psnr_lo)}, ${f(g2.rho_psnr_hi)}]` : "–"],
-  ["Cubes (ours)", "Vanilla, all views", 1, f(r2n.psnr), f(r2n.ssim, 3), f(r2n.lpips_alex, 3), "–"]);
+  ["Cubes (ours)", "FreeNeRF (D)", 1, f(r2d.psnr), f(r2d.ssim, 3), f(r2d.lpips_alex, 3), "no dense run"]);
+if (has("drums_A")) mainRows.push(["Drums", "Vanilla and FreeNeRF", 1, f(C.drums_A.psnr), f(C.drums_A.ssim, 3), f(C.drums_A.lpips_alex, 3), "collapsed"]);
 if (has("chair_A")) mainRows.push(["Chair", "All arms incl. 100 views", 1, f(C.chair_A.psnr), f(C.chair_A.ssim, 3), f(C.chair_A.lpips_alex, 3), "collapsed"]);
 
 const ablRows = [["Vanilla (A)", f(la.psnr), f(la.lpips_alex, 3), "–", "–"],
@@ -361,10 +361,10 @@ if (has("lego_A_n4") || has("lego_A_n16")) {
   for (const n of [4, 16]) if (has(`lego_A_n${n}`)) vr.push([String(n), f(C[`lego_A_n${n}`].psnr), has(`lego_D_n${n}`) ? f(C[`lego_D_n${n}`].psnr) : "–"]);
   vr.splice(vr.findIndex((r) => Number(r[0]) > 8) === -1 ? vr.length : vr.findIndex((r) => Number(r[0]) > 8), 0, ["8", f(la.psnr), f(ld.psnr)]);
   extra.push(S4("More Views or a Regulariser?"), ...table("Lego PSNR (dB) against the number of input views", ["Views", "Vanilla", "FreeNeRF"], vr, [1, 1, 1]),
-    P("Reading across the table shows how many extra photographs FreeNeRF is worth at this budget."), ...(D.figs.views ? figure("views", "Lego PSNR against the number of input views", 5.0) : []));
+    P(`This is the clearest result of the project. With 8 views vanilla NeRF still has enough constraints to land near the right shape, so FreeNeRF adds only ${f(gl.dpsnr_vs_A)} dB. With 4 views vanilla collapses to ${f(C.lego_A_n4.psnr)} dB (LPIPS ${f(C.lego_A_n4.lpips_alex, 3)}), while FreeNeRF keeps ${f(C.lego_D_n4.psnr)} dB (LPIPS ${f(C.lego_D_n4.lpips_alex, 3)}): a gain of ${f(C.lego_D_n4.psnr - C.lego_A_n4.psnr)} dB. The prior matters most exactly where the data run out. The 16-view point did not fit in the GPU budget.`), ...(D.figs.views ? figure("views", "Lego PSNR against the number of input views", 5.0) : []));
 }
-if (has("drums_A") && has("drums_D")) extra.push(S4("Reproduction Check on Drums"),
-  P(`On Drums, the scene we set aside as a development check of the paper’s direction of effect, PSNR moves from ${f(C.drums_A.psnr)} to ${f(C.drums_D.psnr)} dB at 8 views.`));
+if (has("lego_E")) extra.push(S4("Comparator: RegNeRF Depth Smoothness"),
+  P(`As an outside comparator we added RegNeRF’s depth-smoothness prior (arm E) with the same budget. On Lego it scores ${f(C.lego_E.psnr)} dB, ${f(-G.lego_E.dpsnr_vs_A)} dB below vanilla, with worse LPIPS (${f(C.lego_E.lpips_alex, 3)}), and its extra patch rendering made it about 1.4 times slower than FreeNeRF. This supports hypothesis H5 (smoothness blurs and costs) and shows why FreeNeRF’s “free” regularisation is attractive: it adds no rendering and no loss on unseen views.`));
 
 return extra;
 }
@@ -376,8 +376,8 @@ const realText = () => {
     ...figure("omega", "Near-camera weight Ω_M for vanilla and FreeNeRF", 5.0),
   ];
   if (c2 && r2a && r2d) {
-    out.push(P(`Learning from that, we captured a second, object-centred scene: a set of cubes on a matte table, photographed in two loops (Figure ${capFig}). COLMAP posed ${c2.registered} of ${c2.images} photos (${(100 * c2.fraction).toFixed(0)}%, ${f(c2.mean_reprojection_error_px)} px). At 8 views PSNR changes from ${f(r2a.psnr)} to ${f(r2d.psnr)} dB${g2 ? `, ρ = ${f(g2.rho_psnr)} [${f(g2.rho_psnr_lo)}, ${f(g2.rho_psnr_hi)}]` : ""}, against ${f(r2n.psnr)} dB with all views.`),
-      ...figure("qual_real_v2", "Cubes scene, held-out view: ground truth, vanilla, FreeNeRF", 4.0));
+    out.push(P(`Learning from that, we captured a second, object-centred scene: mirror cubes on a green table, photographed in two loops (Figure ${capFig}). COLMAP posed ${c2.registered} of ${c2.images} photos (${(100 * c2.fraction).toFixed(0)}%, ${f(c2.mean_reprojection_error_px)} px); the mirror faces lost the most matches. Vanilla again built a near-camera wall (Ω_M = ${f(r2a.omega_M, 3)}) and FreeNeRF again removed it (Ω_M = ${f(r2d.omega_M, 3)}), but this time PSNR barely moved (${f(r2a.psnr)} → ${f(r2d.psnr)} dB, LPIPS ${f(r2a.lpips_alex, 3)} → ${f(r2d.lpips_alex, 3)}). Figure ${figNo + 1} shows why: behind the wall, FreeNeRF’s geometry is still a smeared surface at the wrong depth, because eight mostly top-down views of a flat, low-texture table do not pin down depth. The prior fixes where density goes near the camera; it cannot invent the missing parallax. We did not have GPU time for an all-view cubes reference, so ρ is not reported for this scene.`),
+      ...figure("qual_real_v2", "Cubes scene, held-out view: ground truth, vanilla, FreeNeRF (rows: colour, depth, opacity)", 4.0));
   } else {
     out.push(P(`A second, object-centred capture (cubes on a matte table, Figure ${capFig}) was being trained at the time of writing; its results are added to the repository when the runs finish.`, { italics: true }));
   }
@@ -391,10 +391,10 @@ const ch4 = [
   ...table("Main results at 8 input views (PSNR in dB; ρ with 95% bootstrap interval)", ["Scene", "Arm", "Seeds", "PSNR ↑", "SSIM ↑", "LPIPS ↓", "ρ"], mainRows, [1.1, 1.6, 0.6, 0.8, 0.8, 0.8, 1.3]),
   P(`FreeNeRF helps on Lego: +${f(gl.dpsnr_vs_A)} dB, recovering ρ = ${f(gl.rho_psnr)} of the gap, with an interval that excludes zero. The gain is real but smaller than the paper reports, and LPIPS gets slightly worse (${f(la.lpips_alex, 3)} → ${f(ld.lpips_alex, 3)}): the mask removes floaters but also delays fine texture, which our short schedule does not fully recover. The primary hypothesis H2 asked for ρ ≥ 0.30 and a 0.05 LPIPS improvement on two synthetic scenes; it is ${hyp.H2}.`),
   ...figure("rho", "Gap recovery ρ with 95% bootstrap intervals; dashed line: pre-declared target", 5.6),
-  P(`Averages can hide a lot. Figure ${figNo + 1} shows every held-out view: the FreeNeRF box sits above vanilla on Lego and clearly above it on our desk scene, while the all-view model shows how far there is still to go. Figure ${figNo + 2} pairs the two models view by view on Lego.`),
+  P(`Averages can hide a lot. Figure ${figNo + 1} shows every held-out view: the FreeNeRF box sits above vanilla on Lego and clearly above it on our desk scene, overlaps it on the cubes scene, while the all-view model shows how far there is still to go. Figure ${figNo + 2} pairs the two models view by view on Lego.`),
   ...figure("perview", "PSNR of every held-out view for vanilla, FreeNeRF and the all-view model (seed 0)", 6.3),
   ...figure("paired", "Per-view PSNR difference, FreeNeRF minus vanilla, on Lego", 5.6),
-  P(`Figure ${figNo + 1} places every run in the PSNR–LPIPS plane, which makes the LPIPS trade-off on Lego and the large gain on our scene visible at a glance.`),
+  P(`Figure ${figNo + 1} places every run in the PSNR–LPIPS plane, which makes the LPIPS trade-off on Lego, the poor RegNeRF comparator and the large 4-view gain visible at a glance.`),
   ...figure("scatter", "All runs: PSNR against LPIPS, coloured by arm", 5.2),
   S4("Ablation: Which Half Does the Work?"),
   ...table("Lego ablation at 8 views (B and C: one seed)", ["Arm", "PSNR", "LPIPS", "ΔPSNR vs A", "ρ"], ablRows, [2, 1, 1, 1, 1]),
@@ -406,8 +406,8 @@ const ch4 = [
   S4("Our Own Scenes"),
   ...realText(),
   ...makeExtra(),
-  S4("Failure Analysis: Chair"),
-  P(`Chair failed for every arm, including the 100-view reference: the training loss flattened within about 1,400 steps at the value of predicting a white image, and every arm scored exactly ${f(C.chair_A ? C.chair_A.psnr : null)} dB. The chair covers only about 16% of each image, so “everything is background” is a strong local minimum. Training against a random background colour, the usual remedy, did not remove it. Because the dense model fails too, this is a training failure of our base configuration on this scene rather than a sparse-view effect, so we excluded Chair from H2’s evidence and from later runs.`),
+  S4("Failure Analysis: Chair and Drums"),
+  P(`Chair failed for every arm, including the 100-view reference: the training loss flattened within about 1,400 steps at the value of predicting a white image, and every arm scored exactly ${f(C.chair_A ? C.chair_A.psnr : null)} dB. The chair covers only about 16% of each image, so “everything is background” is a strong local minimum. Training against a random background colour, the usual remedy, did not remove it. Because the dense model fails too, this is a training failure of our base configuration on this scene rather than a sparse-view effect, so we excluded Chair from H2’s evidence and from later runs. Drums, which the proposal set aside for the reproduction check E1, failed the same way: vanilla and FreeNeRF give bit-identical ${f(C.drums_A ? C.drums_A.psnr : null)} dB. The reproduction verdict therefore stays ${D.verdict.verdict}.`),
   S4("Independent Cross-Check"),
   P(`To make sure the effect is not an artefact of our nerfstudio code, we also wrote a separate plain-PyTorch NeRF with only the frequency mask, trained it for 75k steps on Lego with its own 8-view subset, and rendered a matched orbit (Figure ${figNo + 1}). The floaters above the bucket in the 8-view vanilla model disappear with the mask, matching what we see in nerfstudio.`),
   ...figure("cross", "Independent PyTorch implementation, Lego orbit. Rows: 100-view, 8-view vanilla, 8-view with mask", 4.5),
@@ -417,7 +417,7 @@ const ch4 = [
 const ch5 = [
   ...H1(5, "Conclusion and Future Scope"),
   H2("5.1 Conclusion"),
-  P(`We re-implemented FreeNeRF in nerfstudio, measured it with a pre-registered protocol and checked it on our own photographs and in a second code base. FreeNeRF reliably removes the artefacts it was designed for: floaters on Lego and the near-camera wall on our desk scene. Under a fair, equal budget its gain on Lego is modest (ρ = ${f(gl.rho_psnr)}), and the ablation pins the gain on the frequency mask. Where vanilla NeRF fails badly, as on our real captures, the prior makes the largest difference.`),
+  P(`We re-implemented FreeNeRF in nerfstudio, measured it with a pre-registered protocol and checked it on our own photographs and in a second code base. FreeNeRF reliably removes the artefacts it was designed for: floaters on Lego and the near-camera wall on our desk scene. Under a fair, equal budget its gain on Lego at 8 views is modest (ρ = ${f(gl.rho_psnr)}), and the ablation pins that gain on the frequency mask. Where vanilla NeRF fails badly the prior makes a large difference: +${f(C.lego_D_n4.psnr - C.lego_A_n4.psnr)} dB on Lego at 4 views and a removed near-camera wall on both of our captures. It is not a cure for missing parallax: on the cubes scene the wall went away but the geometry stayed wrong. RegNeRF’s smoothness prior, run as a comparator, was worse than doing nothing on Lego.`),
   H2("5.2 Challenges Faced"),
   bullet("Free GPU time: about 30 GPU-hours per week on T4s that run vanilla NeRF slowly; this set the iteration budget."),
   bullet("Kaggle sessions that stopped when the kernel looked idle, queued background jobs and an export that ran out of memory."),
@@ -426,7 +426,8 @@ const ch5 = [
   H2("5.3 Limitations"),
   bullet(`Short schedule (${Number(it.iters).toLocaleString("en-US")} iterations): absolute PSNR is below published numbers, and the 100-view references are not converged.`),
   bullet("Few seeds: the main comparison has up to three seeds; ablations and real scenes have one."),
-  bullet("Chair could not be trained by our base configuration, leaving one synthetic scene for the primary hypothesis."),
+  bullet("Chair and Drums could not be trained by our base configuration, leaving one synthetic scene for the primary hypothesis and no evidence for the reproduction check."),
+  bullet("No all-view reference for the cubes scene and no 16-view sweep point: both were cut for GPU time."),
   bullet("Paper hyper-parameters were used for every arm; none were tuned for nerfstudio."),
   H2("5.4 Future Scope"),
   bullet("Port the frequency schedule to faster bases (nerfacto, Gaussian splatting) so that the comparison can run to convergence."),

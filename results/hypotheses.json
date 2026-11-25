@@ -24,7 +24,7 @@
     {
       "id": "H5",
       "text": "smoothness blurs and costs: R_hi(E)<R_hi(D) on Lego and E takes >=1.3x D's training time",
-      "status": "unresolved"
+      "status": "supported"
     },
     {
       "id": "H6",

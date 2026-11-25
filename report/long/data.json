@@ -20,6 +20,15 @@
    "omega_M": 0.0,
    "n": 8
   },
+  "lego_A_n4": {
+   "psnr": 9.693362087398086,
+   "psnr_sd": null,
+   "ssim": 0.6568785874882278,
+   "lpips_alex": 0.5662046015262604,
+   "seeds": 1,
+   "omega_M": 0.0673733081708736,
+   "n": 4
+  },
   "lego_B": {
    "psnr": 23.156522909346467,
    "psnr_sd": null,
@@ -39,12 +48,30 @@
    "n": 8
   },
   "lego_D": {
-   "psnr": 23.0069828920289,
-   "psnr_sd": 0.1093205239191525,
-   "ssim": 0.8194151154603995,
-   "lpips_alex": 0.1487623691558837,
-   "seeds": 2,
+   "psnr": 23.018602538616737,
+   "psnr_sd": 0.0798782638485437,
+   "ssim": 0.8191465914547408,
+   "lpips_alex": 0.1517239568630854,
+   "seeds": 3,
    "omega_M": 0.0,
+   "n": 8
+  },
+  "lego_D_n4": {
+   "psnr": 18.895988442616893,
+   "psnr_sd": null,
+   "ssim": 0.7609459203022603,
+   "lpips_alex": 0.2094902282953262,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 4
+  },
+  "lego_E": {
+   "psnr": 20.560229090575927,
+   "psnr_sd": null,
+   "ssim": 0.7859987401186568,
+   "lpips_alex": 0.1963848459720611,
+   "seeds": 1,
+   "omega_M": 4.68095255275712e-06,
    "n": 8
   },
   "lego_dense": {
@@ -84,31 +111,40 @@
    "n": 100
   },
   "real_A": {
-   "psnr": 11.173509971391551,
+   "psnr": 11.966040014558274,
    "psnr_sd": null,
-   "ssim": 0.3905098064527167,
-   "lpips_alex": 0.9676455174173628,
+   "ssim": 0.6259886833598183,
+   "lpips_alex": 0.9053811941828046,
    "seeds": 1,
-   "omega_M": 0.3271047905138857,
+   "omega_M": 0.2948765762002381,
    "n": 8
   },
   "real_D": {
-   "psnr": 12.64852745292943,
+   "psnr": 12.057404877472568,
    "psnr_sd": null,
-   "ssim": 0.3042281065117099,
-   "lpips_alex": 0.787873604467937,
+   "ssim": 0.4268289864206039,
+   "lpips_alex": 0.8668140130383628,
    "seeds": 1,
-   "omega_M": 0.0019862206249755,
+   "omega_M": 0.0348598663152609,
    "n": 8
   },
-  "real_dense": {
-   "psnr": 18.102876787815315,
+  "drums_A": {
+   "psnr": 11.027658487467772,
    "psnr_sd": null,
-   "ssim": 0.5576262002133638,
-   "lpips_alex": 0.5305832688297544,
+   "ssim": 0.7389678128668521,
+   "lpips_alex": 0.560905191898346,
    "seeds": 1,
-   "omega_M": null,
-   "n": 48
+   "omega_M": 0.0,
+   "n": 8
+  },
+  "drums_D": {
+   "psnr": 11.027658487467772,
+   "psnr_sd": null,
+   "ssim": 0.7389678128668521,
+   "lpips_alex": 0.560905191898346,
+   "seeds": 1,
+   "omega_M": 0.0,
+   "n": 8
   }
  },
  "gaps": {
@@ -143,13 +179,26 @@
    "arm": "D",
    "gap_dB": 2.781614743752261,
    "gap_ok": false,
-   "rho_psnr": 0.1713838441689286,
-   "rho_psnr_lo": 0.0348812365306688,
-   "rho_psnr_hi": 0.3019703739256492,
-   "rho_lpips": -0.6930834888804744,
-   "rho_lpips_lo": -1.5766950187530218,
-   "rho_lpips_hi": -0.253500575322918,
-   "dpsnr_vs_A": 0.4767238277812318
+   "rho_psnr": 0.17556114680005,
+   "rho_psnr_lo": 0.0447956099574993,
+   "rho_psnr_hi": 0.298597577380114,
+   "rho_lpips": -0.7996321764955244,
+   "rho_lpips_lo": -1.7362630241109065,
+   "rho_lpips_hi": -0.3190045564770977,
+   "dpsnr_vs_A": 0.4883434743690742
+  },
+  "lego_E": {
+   "scene": "lego",
+   "arm": "E",
+   "gap_dB": 2.781614743752261,
+   "gap_ok": false,
+   "rho_psnr": -0.7082325034753959,
+   "rho_psnr_lo": -1.0412086126918425,
+   "rho_psnr_hi": -0.4618703836678771,
+   "rho_lpips": -2.4063916557813583,
+   "rho_lpips_lo": -4.379965871548702,
+   "rho_lpips_hi": -1.5020556754622731,
+   "dpsnr_vs_A": -1.9700299736717355
   },
   "chair_D": {
    "scene": "chair",
@@ -163,19 +212,6 @@
    "rho_lpips_lo": null,
    "rho_lpips_hi": null,
    "dpsnr_vs_A": 0.0
-  },
-  "real_D": {
-   "scene": "real",
-   "arm": "D",
-   "gap_dB": 6.929366816423762,
-   "gap_ok": true,
-   "rho_psnr": 0.2128646845541267,
-   "rho_psnr_lo": 0.0941610226018748,
-   "rho_psnr_hi": 0.3306783383466392,
-   "rho_lpips": 0.4113187847506138,
-   "rho_lpips_lo": 0.3300238665545514,
-   "rho_lpips_hi": 0.4798515545397906,
-   "dpsnr_vs_A": 1.4750174815378774
   }
  },
  "hyp": [
@@ -203,7 +239,7 @@
   {
    "id": "H5",
    "text": "smoothness blurs and costs: R_hi(E)<R_hi(D) on Lego and E takes >=1.3x D's training time",
-   "status": "unresolved"
+   "status": "supported"
   },
   {
    "id": "H6",
@@ -259,16 +295,16 @@
  },
  "colmap_v2": {
   "tool": "pycolmap",
-  "images": 76,
-  "registered": 62,
-  "fraction": 0.816,
-  "mean_reprojection_error_px": 0.626,
-  "focal_px": 769.8,
-  "k1": -0.0151,
+  "images": 77,
+  "registered": 54,
+  "fraction": 0.701,
+  "mean_reprojection_error_px": 0.563,
+  "focal_px": 779.3,
+  "k1": -0.011,
   "acceptance": false
  },
- "has_v2": false,
- "n_runs": 17,
+ "has_v2": true,
+ "n_runs": 22,
  "figs": {
   "arch": {
    "path": "fig/pipeline.png",
@@ -292,8 +328,8 @@
   },
   "ablation": {
    "path": "fig/ablation2.png",
-   "w": 1230,
-   "h": 757
+   "w": 1213,
+   "h": 804
   },
   "capture_flow": {
    "path": "fig/capture.png",
@@ -307,17 +343,17 @@
   },
   "perview": {
    "path": "fig/perview.png",
-   "w": 1445,
+   "w": 2163,
    "h": 783
   },
   "rho": {
    "path": "fig/rho_forest.png",
-   "w": 1557,
-   "h": 788
+   "w": 1648,
+   "h": 881
   },
   "scatter": {
    "path": "fig/psnr_lpips.png",
-   "w": 1207,
+   "w": 1203,
    "h": 871
   },
   "paired": {
@@ -333,7 +369,7 @@
   "budget": {
    "path": "fig/budget.png",
    "w": 1514,
-   "h": 884
+   "h": 1183
   },
   "timeline": {
    "path": "fig/timeline.png",
@@ -345,9 +381,14 @@
    "w": 1072,
    "h": 1650
   },
+  "views": {
+   "path": "fig/views.png",
+   "w": 1162,
+   "h": 769
+  },
   "qual_lego": {
    "path": "../../results/figures/R5_qualitative_lego.png",
-   "w": 2040,
+   "w": 2447,
    "h": 1258
   },
   "qual_real_v1": {
@@ -362,7 +403,7 @@
   },
   "gap": {
    "path": "../../results/figures/R1_gap_recovery.png",
-   "w": 1836,
+   "w": 1692,
    "h": 648
   },
   "cross": {

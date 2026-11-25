@@ -1,10 +1,10 @@
 {
   "tool": "pycolmap",
-  "images": 76,
-  "registered": 62,
-  "fraction": 0.816,
-  "mean_reprojection_error_px": 0.626,
-  "focal_px": 769.8,
-  "k1": -0.0151,
+  "images": 77,
+  "registered": 54,
+  "fraction": 0.701,
+  "mean_reprojection_error_px": 0.563,
+  "focal_px": 779.3,
+  "k1": -0.011,
   "acceptance": false
 }

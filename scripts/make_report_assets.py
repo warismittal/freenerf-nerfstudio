@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import argparse
 import json
+
+import numpy as np
 import math
 from pathlib import Path
 
 import pandas as pd
 
-ARM_NAME = {"A": "Vanilla (tuned)", "Aprime": "Vanilla (ns defaults)", "B": "Freq. mask only", "C": "Occ. loss only",
+ARM_NAME = {"A": "Vanilla", "Aprime": "Vanilla (ns defaults)", "B": "Freq. mask only", "C": "Occ. loss only",
             "D": "FreeNeRF (mask+occ)", "E": "RegNeRF depth-smooth", "A_perm": "Vanilla, permuted poses"}
-SCENE_NAME = {"lego": "Lego", "chair": "Chair", "drums": "Drums", "ficus": "Ficus", "real": "Real"}
+SCENE_NAME = {"lego": "Lego", "chair": "Chair", "drums": "Drums", "ficus": "Ficus", "real": "Cubes (own)"}
 
 
 def ok(x) -> bool:
@@ -136,6 +138,12 @@ def build(results: Path, out: Path) -> dict:
             macros.append(f"\\newcommand{{\\{macro_name(s, 'rho')}}}{{{f(gg.rho_psnr)}}}")
             macros.append(f"\\newcommand{{\\{macro_name(s, 'gap')}}}{{{f(gg.gap_dB)}}}")
             macros.append(f"\\newcommand{{\\{macro_name(s, 'dpsnr')}}}{{{f(gg.dpsnr_vs_A)}}}")
+    for n in (4, 16):          # view sweep on Lego
+        for arm in ("A", "D"):
+            c = cell("lego", arm, n)
+            if c is not None:
+                macros.append(f"\\newcommand{{\\{macro_name('lego', arm, 'n' + str(n), 'psnr')}}}{{{f(c.psnr)}}}")
+                macros.append(f"\\newcommand{{\\{macro_name('lego', arm, 'n' + str(n), 'lpips')}}}{{{f(c.get('lpips_alex'), 3)}}}")
     it = results / "iters.json"
     if it.exists():
         d = json.loads(it.read_text())
@@ -148,6 +156,27 @@ def build(results: Path, out: Path) -> dict:
     v = nums["verdict"].get("verdict", "pending") if isinstance(nums["verdict"], dict) else "pending"
     macros.append(f"\\newcommand{{\\ReproVerdict}}{{{v}}}")
     # ---------------------------------------------------------------- prose that depends on which runs exist
+    v1 = results / "real_v1_laptop"
+    if v1.exists():           # first self-captured scene (laptop desk), archived before the second capture
+        def _m(name):
+            p = v1 / f"{name}.json"
+            if not p.exists():
+                return None
+            d = json.loads(p.read_text())
+            t = {k: float(np.mean(v)) for k, v in d["test"].items() if isinstance(v, list) and v}
+            t["omega_M"] = (d.get("diag") or {}).get("omega_M")
+            return t
+        da, dd, dn = _m("real_A_n8_s0"), _m("real_D_n8_s0"), _m("real_A_ndense_s0")
+        if da and dd and dn:
+            macros += [f"\\newcommand{{\\DeskAPsnr}}{{{f(da['psnr'])}}}", f"\\newcommand{{\\DeskDPsnr}}{{{f(dd['psnr'])}}}",
+                       f"\\newcommand{{\\DeskNPsnr}}{{{f(dn['psnr'])}}}",
+                       f"\\newcommand{{\\DeskRho}}{{{f((dd['psnr'] - da['psnr']) / (dn['psnr'] - da['psnr']))}}}",
+                       f"\\newcommand{{\\DeskLpipsRec}}{{{100 * (da['lpips_alex'] - dd['lpips_alex']) / (da['lpips_alex'] - dn['lpips_alex']):.0f}\\%}}",
+                       f"\\newcommand{{\\DeskAOmega}}{{{f(da['omega_M'], 3)}}}", f"\\newcommand{{\\DeskDOmega}}{{{f(dd['omega_M'], 3)}}}"]
+        r1 = v1 / "real_colmap_report.json"
+        if r1.exists():
+            r = json.loads(r1.read_text())
+            macros.append(f"\\newcommand{{\\DeskRegistered}}{{{r['registered']} of {r['images']} ({100 * r['fraction']:.1f}\\%)}}")
     rep = results / "real_colmap_report.json"
     if rep.exists():
         r = json.loads(rep.read_text())

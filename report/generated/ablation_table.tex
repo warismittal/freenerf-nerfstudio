@@ -2,15 +2,19 @@
 \toprule
 Scene & Arm & PSNR & LPIPS & $\Delta$PSNR vs A & $\Omega_M$ & $B$ \\
 \midrule
-Lego & Vanilla (tuned) & 22.53 & 0.129 & -- & 0.000 & 0.005 \\
+Lego & Vanilla & 22.53 & 0.129 & -- & 0.000 & 0.005 \\
 Lego & Freq. mask only & 23.16 & 0.146 & 0.63 & 0.000 & 0.003 \\
 Lego & Occ. loss only & 22.72 & 0.126 & 0.19 & 0.000 & 0.006 \\
-Lego & FreeNeRF (mask+occ) & 23.01 & 0.149 & 0.48 & 0.000 & 0.003 \\
+Lego & FreeNeRF (mask+occ) & 23.02 & 0.152 & 0.49 & 0.000 & 0.003 \\
+Lego & RegNeRF depth-smooth & 20.56 & 0.196 & -1.97 & 0.000 & 0.069 \\
 \midrule
-Chair & Vanilla (tuned) & 14.13 & 0.396 & -- & 0.000 & 0.000 \\
+Chair & Vanilla & 14.13 & 0.396 & -- & 0.000 & 0.000 \\
 Chair & FreeNeRF (mask+occ) & 14.13 & 0.396 & 0.00 & 0.000 & 0.000 \\
 \midrule
-Real & Vanilla (tuned) & 11.17 & 0.968 & -- & 0.327 & -- \\
-Real & FreeNeRF (mask+occ) & 12.65 & 0.788 & 1.48 & 0.002 & -- \\
+Drums & Vanilla & 11.03 & 0.561 & -- & 0.000 & 0.000 \\
+Drums & FreeNeRF (mask+occ) & 11.03 & 0.561 & -- & 0.000 & 0.000 \\
+\midrule
+Cubes (own) & Vanilla & 11.97 & 0.905 & -- & 0.295 & -- \\
+Cubes (own) & FreeNeRF (mask+occ) & 12.06 & 0.867 & -- & 0.035 & -- \\
 \bottomrule
 \end{tabular}

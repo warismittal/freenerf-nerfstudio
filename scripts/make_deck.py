@@ -135,9 +135,9 @@ def load(results: Path):
     return nums, runs, v1
 
 
-def cell(nums, scene, arm, dense=False):
+def cell(nums, scene, arm, dense=False, n=8):
     for c in nums["cells"]:
-        if c["scene"] == scene and c["arm"] == arm and ((int(c["n"]) > 8) == dense) and (dense or int(c["n"]) == 8):
+        if c["scene"] == scene and c["arm"] == arm and ((int(c["n"]) > 8) == dense) and (dense or int(c["n"]) == n):
             return c
     return None
 
@@ -199,7 +199,7 @@ def build(results: Path, out: Path):
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
     la, ld, lden, gl = cell(nums, "lego", "A"), cell(nums, "lego", "D"), cell(nums, "lego", "A", True), gap(nums, "lego")
-    lb, lc = cell(nums, "lego", "B"), cell(nums, "lego", "C")
+    lb, lc, le = cell(nums, "lego", "B"), cell(nums, "lego", "C"), cell(nums, "lego", "E")
     a1, d1, n1 = v1.get("real_A_n8_s0"), v1.get("real_D_n8_s0"), v1.get("real_A_ndense_s0")
     v2 = json.loads((results / "real_colmap_report.json").read_text()) if (results / "real_colmap_report.json").exists() else None
     v1rep = json.loads((results / "real_v1_laptop/real_colmap_report.json").read_text()) if (results / "real_v1_laptop/real_colmap_report.json").exists() else None
@@ -262,31 +262,35 @@ def build(results: Path, out: Path):
                                  f"• Hardware: Kaggle 2x Tesla T4, {it['s_per_iter']:.2f} s/iter"], 26)
 
     # 6 main table
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Main table (8 views)")
+    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Main table")
     rows = [["Scene", "Vanilla", "FreeNeRF", "All views", "rho"],
             ["Lego (PSNR)", f"{la['psnr']:.2f}", f"{ld['psnr']:.2f}", f"{lden['psnr']:.2f}", f"{gl['rho_psnr']:.2f}"],
             ["Lego (LPIPS)", f"{la['lpips_alex']:.3f}", f"{ld['lpips_alex']:.3f}", f"{lden['lpips_alex']:.3f}", "–"]]
     if a1 and d1 and n1:
         rows.append(["Desk (PSNR)", f"{a1['psnr']:.2f}", f"{d1['psnr']:.2f}", f"{n1['psnr']:.2f}",
                      f"{(d1['psnr'] - a1['psnr']) / (n1['psnr'] - a1['psnr']):.2f}"])
-    if ra and rd and rn:
-        rows.append(["Cubes (PSNR)", f"{ra['psnr']:.2f}", f"{rd['psnr']:.2f}", f"{rn['psnr']:.2f}", f"{gr['rho_psnr']:.2f}" if gr else "–"])
-    table_slide(s, 0.7, 1.9, 11.9, rows, [3.1, 2.2, 2.2, 2.2, 2.2])
-    text(s, 0.7, 6.3, 12, 0.8, f"• Lego rho 95% CI [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]; target 0.30 not met", 24, MID)
+    if ra and rd:
+        rows.append(["Cubes (PSNR)", f"{ra['psnr']:.2f}", f"{rd['psnr']:.2f}", "not run", "–"])
+    l4a, l4d = cell(nums, "lego", "A", n=4), cell(nums, "lego", "D", n=4)
+    if l4a and l4d:
+        rows.append(["Lego, 4 views", f"{l4a['psnr']:.2f}", f"{l4d['psnr']:.2f}", f"{lden['psnr']:.2f}",
+                     f"{(l4d['psnr'] - l4a['psnr']) / (lden['psnr'] - l4a['psnr']):.2f}"])
+    table_slide(s, 0.7, 1.7, 11.9, rows, [3.1, 2.2, 2.2, 2.2, 2.2])
+    text(s, 0.7, 6.5, 12, 0.8, f"• Lego rho 95% CI [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]; target 0.30 not met", 24, MID)
 
     # 7 ablation
     s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Ablation")
     picture(s, FIG / "ablation2.png", 0.6, 1.8, w=7.5)
     text(s, 8.5, 2.0, 4.4, 4.8, [f"• Mask only: {lb['psnr']:.2f} dB", f"• Occlusion only: {lc['psnr']:.2f} dB",
-                                  f"• Both: {ld['psnr']:.2f} dB", "• The mask does the work"], 26)
+                                  f"• Both: {ld['psnr']:.2f} dB"] + ([f"• RegNeRF smooth: {le['psnr']:.2f} dB"] if le else []) + ["• The mask does the work"], 26)
 
     # 8 failure cases
     s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Failure cases", LIGHT)
     picture(s, results / "previews/chair_D_n8_s0.png", 8.4, 1.6, h=4.6)
-    text(s, 0.7, 2.0, 7.4, 4.8, ["• Chair: every arm, even 100 views, learned an empty image",
+    text(s, 0.7, 2.0, 7.4, 4.8, ["• Chair, Drums: every arm learned an empty image",
                                   "• Random background did not fix it",
                                   f"• Lego LPIPS worse: {la['lpips_alex']:.3f} -> {ld['lpips_alex']:.3f}",
-                                  "• Desk: vanilla builds a wall at the camera"], 26, LIGHT)
+                                  "• Cubes: wall removed, geometry still wrong"], 26, LIGHT)
 
     # 9 extension
     s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Our extension")
@@ -294,15 +298,16 @@ def build(results: Path, out: Path):
     if has_v2:
         picture(s, results / "figures/R5_qualitative_real.png", 4.4, 1.75, h=3.6)
     picture(s, FIG / "omega.png", 8.3, 1.9, w=4.6)
-    text(s, 0.7, 5.6, 12, 1.6, ["• Two scenes we captured, posed with COLMAP",
+    text(s, 0.7, 5.6, 12, 1.6, ["• Desk and cubes: vanilla builds a wall at the camera, FreeNeRF removes it",
                                  "• Independent PyTorch NeRF agrees: floaters removed"], 24)
 
     # 10 limitations + repo
     s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Limitations", LIGHT)
     text(s, 0.7, 1.9, 12, 3.0, [f"• {I} iterations on a free T4, not the paper's schedule",
-                                 "• Few seeds for ablations and real scenes",
-                                 "• Chair unresolved; one synthetic scene for H2"], 26, LIGHT)
-    text(s, 0.7, 4.6, 12, 2.6, ["github.com/warismittal/freenerf-nerfstudio",
+                                 "• One seed for ablations, sweep and real scenes",
+                                 "• Chair, Drums collapsed: one synthetic scene for H2",
+                                 "• No 16-view point, no cubes dense reference"], 26, LIGHT)
+    text(s, 0.7, 5.0, 12, 2.3, ["github.com/warismittal/freenerf-nerfstudio",
                                  "Waris & Tanishq (equal): design, capture, PyTorch impl., analysis",
                                  "AI assistance (declared): nerfstudio code, Kaggle runs, drafting help"], 24, LIGHT)
     return prs

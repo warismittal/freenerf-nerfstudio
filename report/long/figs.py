@@ -265,10 +265,10 @@ def chart_ablation(runs):
             vals.append((k, np.mean(v), np.std(v) if len(v) > 1 else 0))
     dense = [mean(r["test"]["psnr"]) for r in runs if r["scene"] == "lego" and r["arm_key"] == "dense"]
     fig, ax = plt.subplots(figsize=(6.0, 3.6))
-    ax.bar([ARM_NAME[k] for k, _, _ in vals], [m for _, m, _ in vals], yerr=[s for _, _, s in vals], capsize=4,
+    ax.bar([ARM_NAME[k].replace(" ", "\n") for k, _, _ in vals], [m for _, m, _ in vals], yerr=[s for _, _, s in vals], capsize=4,
            color=[ARM_COL[k] for k, _, _ in vals], width=0.6)
     for i, (_, m, _) in enumerate(vals):
-        ax.text(i, m + 0.08, f"{m:.2f}", ha="center", fontsize=10)
+        ax.text(i + 0.32, m + 0.08, f"{m:.2f}", ha="left", fontsize=9)
     if dense:
         ax.axhline(dense[0], color=INK, ls="--", lw=1)
         ax.text(len(vals) - 0.5, dense[0] - 0.1, f"all 100 views  {dense[0]:.2f}", ha="right", va="top", fontsize=9)

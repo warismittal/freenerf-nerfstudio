@@ -42,7 +42,7 @@ recorded in `requirements.cuda.lock`, written by the Kaggle session that produce
 | GPU | Kaggle 2× Tesla T4 (one run per GPU in parallel), torch 2.11 + CUDA 13, mixed precision |
 | Iterations per run | 7,000 × 4,096 rays (budget rule, 0.401 s/iteration measured on the T4) |
 | Time per run | ≈ 52 min training + ≈ 5 min evaluation (`TRAIN_SECONDS` in `results/logs/*.log`) |
-| Runs / total GPU time | 14 runs (`results/PROGRESS.md`), ≈ 13 GPU-hours |
+| Runs / total GPU time | 22 runs (19 in `results/runs/` + 3 desk runs in `results/real_v1_laptop/`), ≈ 20 GPU-hours of training |
 
 ## Results
 The main table is generated, never typed: `results/tables/main_table.md` (8 input views, mean ± sd over seeds, ρ with 95%
@@ -55,17 +55,21 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 |---|---|---|---|---|---|---|---|
 | chair | A | 1 | 14.13 | 0.815 | 0.396 | - | - |
 | chair | D | 1 | 14.13 | 0.815 | 0.396 | nan [nan, nan] (no gap) | - |
+| drums | A | 1 | 11.03 | 0.739 | 0.561 | - | - |
+| drums | D | 1 | 11.03 | 0.739 | 0.561 | - | - |
 | lego | A | 3 | 22.53 ± 0.39 | 0.828 ± 0.004 | 0.129 ± 0.008 | - | - |
-| lego | B | 1 | 23.16 | 0.821 | 0.146 | 0.23 [0.11, 0.34] (no gap) | - |
-| lego | C | 1 | 22.72 | 0.829 | 0.126 | 0.07 [-0.04, 0.19] (no gap) | - |
-| lego | D | 2 | 23.01 ± 0.11 | 0.819 ± 0.000 | 0.149 ± 0.001 | 0.17 [0.03, 0.30] (no gap) | - |
-| real | A | 1 | 11.17 | 0.391 | 0.968 | - | - |
-| real | D | 1 | 12.65 | 0.304 | 0.788 | 0.21 [0.09, 0.33] | - |
+| lego | B | 1 | 23.16 | 0.821 | 0.146 | 0.23 [0.11, 0.34] (no gap) | 14.1 |
+| lego | C | 1 | 22.72 | 0.829 | 0.126 | 0.07 [-0.04, 0.19] (no gap) | 9.5 |
+| lego | D | 3 | 23.02 ± 0.08 | 0.819 ± 0.000 | 0.152 ± 0.005 | 0.18 [0.04, 0.30] (no gap) | 12.5 |
+| lego | E | 1 | 20.56 | 0.786 | 0.196 | -0.71 [-1.04, -0.46] (no gap) | 7.2 |
+| real | A | 1 | 11.97 | 0.626 | 0.905 | - | - |
+| real | D | 1 | 12.06 | 0.427 | 0.867 | - | - |
 | chair | A, all 100 views (dense) | 1 | 14.13 | 0.815 | 0.396 | - | - |
 | lego | A, all 100 views (dense) | 1 | 25.31 | 0.857 | 0.102 | - | - |
-| real | A, all 48 views (dense) | 1 | 18.10 | 0.558 | 0.531 | - | - |
+| lego | A, 4 views | 1 | 9.69 | 0.657 | 0.566 | - | - |
+| lego | D, 4 views | 1 | 18.90 | 0.761 | 0.209 | - | - |
 
-"(no gap)" marks scenes where the 100-view reference is less than the pre-declared gap above the 8-view model, so ρ is reported but not used as evidence. Chair collapsed to an empty field in every arm, including 100 views (report, Section 5).
+"real" is our cubes capture (77 photos, 54 posed by COLMAP); its all-view reference did not fit the GPU budget. Our first capture (laptop on a desk, `results/real_v1_laptop/`): vanilla 11.17 dB, FreeNeRF 12.65 dB, all 48 views 18.10 dB, ρ = 0.21. "(no gap)" marks scenes where the 100-view reference is less than the pre-declared gap above the 8-view model, so ρ is reported but not used as evidence. Chair and Drums collapsed to an empty field in every arm (report, Section 5). E is RegNeRF's depth-smoothness prior, run as a comparator.
 <!-- /MAIN_TABLE -->
 
 ### Cross-check: independent PyTorch implementation
