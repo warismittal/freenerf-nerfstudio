@@ -67,7 +67,7 @@ paths = {"arch": "fig/pipeline.png", "method": "fig/trainstep.png", "kaggle": "f
          "budget": "fig/budget.png", "timeline": "fig/timeline.png", "evalflow": "fig/evalflow.png", "views": "fig/views.png", "qual_lego": "../../results/figures/R5_qualitative_lego.png",
          "qual_real_v1": "../../results/real_v1_laptop/R5_qualitative_real.png",
          "qual_real_v2": "../../results/figures/R5_qualitative_real.png", "gap": "../../results/figures/R1_gap_recovery.png",
-         "cross": "../figures/crosscheck_lego.png"}
+         "cross": "../figures/crosscheck_lego.png", "teaser": "fig/teaser.png"}
 figs = {}
 for e in ("eq_render", "eq_pe", "eq_mask", "eq_occ", "eq_total", "eq_psnr", "eq_rho"):
     paths[e] = f"fig/{e}.png"

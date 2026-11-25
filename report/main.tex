@@ -40,7 +40,13 @@ UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 \date{}
 
 \begin{document}
+\twocolumn[{\renewcommand\twocolumn[1][]{#1}%
 \maketitle
+\begin{center}\vspace{-1.2em}
+\includegraphics[width=\linewidth]{teaser}
+\captionof{figure}{One held-out Lego view (test view 12). With 4 input photos vanilla NeRF collapses into haze while FreeNeRF keeps the bulldozer; with 8 photos both find the shape. Numbers are PSNR on this view; means over all 25 test views are in Table~\ref{tab:main} and Table~\ref{tab:views}.}\label{fig:teaser}
+\vspace{0.6em}
+\end{center}}]
 
 \input{sections/abstract}
 \input{sections/body}

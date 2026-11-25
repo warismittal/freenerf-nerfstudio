@@ -26,3 +26,4 @@ report/*.aux
 report/*.log
 report/*.out
 report/main.pdf
+results/deck_assets/

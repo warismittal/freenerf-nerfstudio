@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1795579866.61818 "main.tex" "main.pdf" "main" 1795579867.38794 0
+["pdflatex"] 1795599482.98311 "main.tex" "main.pdf" "main" 1795599484.10299 0
   "../results/figures/R5_qualitative_lego.png" 1795579646.43549 1332125 38015a99c2ac98b83b54c7c06f16507a ""
   "../results/figures/R5_qualitative_real.png" 1795579646.43719 788450 bfbe4b5733d479aa10eeb95677be30bd ""
   "/etc/texmf/web2c/texmf.cnf" 1794855962 475 c0e671620eb5563b2130f56340a5fde8 ""
@@ -143,13 +143,14 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1794855965 124420 19feb0458b8681cc7c600be8c493a0f9 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1794856013 6831128 f4a18ad2092d85a4e1086b5e37d25564 ""
   "figures/crosscheck_lego.png" 1795513839.39252 588743 5e36187c44ed5b1eb563177c976bdfd0 ""
+  "figures/teaser.png" 1795599468.30378 651635 af09d82bb3d6b0633bc6c4217780267b ""
   "generated/ablation_table.tex" 1795579694.15679 869 9090ed99a0cae75ae3fcc43206c0b4c7 ""
   "generated/main_table.tex" 1795579694.14331 889 62063c1499c8c915566c4ec55c9fcc9f ""
   "generated/numbers.tex" 1795579694.1829 2546 093dd274b84086bed24efa9fb148721d ""
   "generated/views_table.tex" 1795579694.1605 166 5741aee30e7f7941d0ff3bcf09a80a3e ""
-  "main.aux" 1795579867.31673 5509 6f5e799aa6e9e9e8141e1e3623a913d5 "pdflatex"
-  "main.out" 1795579867.31673 1016 9bc73b231cc0d7f0bed6fa720cbe4ab6 "pdflatex"
-  "main.tex" 1795579732.28513 4835 dec7771276b5fc322b4fd3689ca5cd1b ""
+  "main.aux" 1795599484.00378 6221 1f747b579c8b41d2106494383dfbd7e3 "pdflatex"
+  "main.out" 1795599484.00378 1016 9bc73b231cc0d7f0bed6fa720cbe4ab6 "pdflatex"
+  "main.tex" 1795599480.52196 5300 d305e8ea212a9e18203c11c154814c85 ""
   "sections/abstract.tex" 1795579738.44381 972 1fd5b01c4f9b16398c805f5669ee220e ""
   "sections/analysis.tex" 1795579726.26786 4660 03815dec2c9e4461889d43a3b546f4c9 ""
   "sections/body.tex" 1795511690.36697 157 b5b49da4f0e643ffd643eb73ca1c8cde ""

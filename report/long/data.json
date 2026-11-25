@@ -411,6 +411,11 @@
    "w": 1040,
    "h": 870
   },
+  "teaser": {
+   "path": "fig/teaser.png",
+   "w": 2343,
+   "h": 590
+  },
   "eq_render": {
    "path": "fig/eq_render.png",
    "w": 1395,

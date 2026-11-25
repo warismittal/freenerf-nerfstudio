@@ -1,6 +1,9 @@
-"""Presentation deck in an editorial beige/black style (10 slides, every font >= 24 pt).
+"""Presentation deck: 10 slides in the brief's order, every font >= 24 pt, bullets only.
 
-Numbers come from report/generated/numbers.json and results/runs/*.json, so the deck cannot disagree with the report.
+Design: warm editorial palette shared with the report's charts (charcoal ink, paper, burnt orange for FreeNeRF,
+warm grey for vanilla), Georgia for display type and Arial for text, real renders cropped from our runs, and
+native (editable) PowerPoint charts. Every number is read from report/generated/numbers.json and results/, so the
+deck cannot disagree with the report.
 
     python scripts/make_deck.py --out results/UCS532_P16_slides.pptx
 """
@@ -10,129 +13,174 @@ import argparse
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from PIL import Image
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches, Pt
+from pptx.oxml.ns import qn
+from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "report/long/fig"
-# navy / white "creative studio" palette: BEIGE is the light slide background, DARK the navy one
-BEIGE, DARK, INK, LIGHT, MID = (RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0x1F, 0x35, 0x57),
-                                RGBColor(0x1B, 0x24, 0x33), RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0x5B, 0x6B, 0x85))
-SOFT, PALE = RGBColor(0xA9, 0xB8, 0xD6), RGBColor(0xE9, 0xED, 0xF3)
-HEAD, BODY = "Arial", "Arial"
+
+
+def rgb(h):
+    return RGBColor.from_string(h.lstrip("#"))
+
+
+INK, INK2, PAPER, SAND = rgb("#1C1B19"), rgb("#2A2825"), rgb("#F4F0E8"), rgb("#E4DDCF")
+ORANGE, GREY, GREEN, BLUE, PLUM = rgb("#C8743C"), rgb("#8A847A"), rgb("#2E5E4E"), rgb("#6E8FA8"), rgb("#8C5A8C")
+MUTED, DIM, WHITE = rgb("#6B655C"), rgb("#A39C90"), rgb("#FFFFFF")
+HEAD, BODY = "Georgia", "Arial"
 MIN_PT = 24
+W, H = 13.333, 7.5
 
 
-def _disc(slide, x, y, d, color):
-    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(d), Inches(d))
-    c.fill.solid()
-    c.fill.fore_color.rgb = color
-    c.line.fill.background()
+# ---------------------------------------------------------------- primitives
+def box(s, x, y, w, h, fill, line=None, shape=MSO_SHAPE.RECTANGLE):
+    r = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    r.shadow.inherit = False
+    if fill is None:
+        r.fill.background()
+    else:
+        r.fill.solid()
+        r.fill.fore_color.rgb = fill
+    if line is None:
+        r.line.fill.background()
+    else:
+        r.line.color.rgb = line
+        r.line.width = Pt(1.5)
+    return r
+
+
+def line(s, x1, y1, x2, y2, color, wt=1.5):
+    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = color
+    c.line.width = Pt(wt)
     return c
 
 
-def bg(slide, color):
-    f = slide.background.fill
+def text(s, x, y, w, h, runs, size=26, color=INK, font=BODY, bold=False, italic=False, align=PP_ALIGN.LEFT,
+         anchor=MSO_ANCHOR.TOP, space=10, spacing=None):
+    """runs: a string, a list of strings (one paragraph each), or a list of lists of (text, overrides) tuples."""
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame
+    tf.word_wrap, tf.vertical_anchor = True, anchor
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0)
+    paras = runs if isinstance(runs, list) else [runs]
+    for i, para in enumerate(paras):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        p.space_after = Pt(space)
+        for seg in (para if isinstance(para, list) else [(para, {})]):
+            t, o = seg if isinstance(seg, tuple) else (seg, {})
+            r = p.add_run()
+            r.text = t
+            f = r.font
+            f.size = Pt(o.get("size", size))
+            f.name = o.get("font", font)
+            f.bold = o.get("bold", bold)
+            f.italic = o.get("italic", italic)
+            f.color.rgb = o.get("color", color)
+            if spacing or o.get("spacing"):
+                r._r.get_or_add_rPr().set("spc", str(int((o.get("spacing") or spacing) * 100)))
+    return tb
+
+
+def bullets(s, x, y, w, h, items, color=INK, size=26, dot=ORANGE, space=14):
+    return text(s, x, y, w, h, [[("▪  ", {"color": dot}), (t, {})] for t in items],
+                size=size, color=color, space=space)
+
+
+def picture(s, path, x, y, w=None, h=None):
+    return s.shapes.add_picture(str(path), Inches(x), Inches(y),
+                                width=Inches(w) if w else None, height=Inches(h) if h else None)
+
+
+def background(s, color):
+    f = s.background.fill
     f.solid()
     f.fore_color.rgb = color
-    if color == BEIGE:          # light slide: navy and soft-blue discs bleeding off the edges
-        _disc(slide, 11.9, -0.9, 2.2, DARK)
-        _disc(slide, -0.7, 6.6, 1.5, SOFT)
-    else:                       # navy slide: lighter navy disc bottom-right
-        _disc(slide, 11.6, 6.0, 2.4, RGBColor(0x2C, 0x46, 0x6E))
 
 
-def circle_image(src, out, size=900, crop=None):
-    from PIL import Image, ImageDraw
-    im = Image.open(src).convert("RGB")
-    if crop:
-        im = im.crop(crop)
-    side = min(im.size)
-    im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2)).resize((size, size))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
-    out_im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    out_im.paste(im, (0, 0), mask)
-    out_im.save(out)
+def header(s, num, kicker, title, dark=False):
+    """Kicker (number + section in orange caps), Georgia title, and a short orange rule."""
+    background(s, INK if dark else PAPER)
+    text(s, 0.75, 0.45, 9.0, 0.45, [[(f"{num:02d}", {"bold": True}), ("   " + kicker.upper(), {})]],
+         size=24, color=ORANGE, spacing=2)
+    text(s, 0.75, 0.95, 11.9, 0.9, title, size=40, color=PAPER if dark else INK, font=HEAD)
+    box(s, 0.77, 1.88, 0.7, 0.06, ORANGE)
+    # quiet corner mark: course code, keeps every slide anchored to the project
+    text(s, 9.6, 0.45, 3.0, 0.45, "UCS532 · P16", size=24, color=DIM if dark else GREY, align=PP_ALIGN.RIGHT)
+
+
+def label(s, x, y, w, t, color=INK, align=PP_ALIGN.LEFT, bold=False, size=24):
+    return text(s, x, y, w, 0.45, t, size=size, color=color, align=align, bold=bold)
+
+
+# ---------------------------------------------------------------- images
+def tile(preview, row, col, out, aspect=1.0):
+    """Crop one panel (row, col) of an evaluator preview sheet (3x3 panels of 400 px under a 28 px title),
+    dropping the panel's own 22 px caption; aspect < 1 crops to a wider-than-tall window around the centre."""
+    im = Image.open(preview).convert("RGB")
+    x0, y0 = col * 400, 28 + row * 400 + 22
+    im = im.crop((x0, y0, x0 + 400, y0 + 378))
+    if aspect != 1.0:
+        hh = int(400 * aspect)
+        top = (378 - hh) // 2
+        im = im.crop((0, top, 400, top + hh))
+    im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+    im.save(out, quality=92)
     return out
 
 
-def text(slide, x, y, w, h, s, size=26, color=INK, font=BODY, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = tb.text_frame
-    tf.word_wrap, tf.vertical_anchor = True, anchor
-    tf.margin_left = tf.margin_right = Inches(0.02)
-    for i, line in enumerate(s if isinstance(s, list) else [s]):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.alignment = align
-        p.space_after = Pt(8)
-        r = p.add_run()
-        r.text = line
-        r.font.size, r.font.name, r.font.bold = Pt(size), font, bold
-        r.font.color.rgb = color
-    return tb
+def pair(preview, row, out):
+    """Ground truth (col 0) and render (col 1) of one preview row, side by side, cropped to a 3.8:2.6 card."""
+    im = Image.open(preview).convert("RGB")
+    y0 = 28 + row * 400 + 22
+    a = im.crop((57, y0, 343, y0 + 378))
+    b = im.crop((457, y0, 743, y0 + 378))
+    card = Image.new("RGB", (a.width * 2 + 6, a.height), (28, 27, 25))
+    card.paste(a, (0, 0))
+    card.paste(b, (a.width + 6, 0))
+    w = card.width
+    hh = int(w * 2.6 / 3.8)
+    top = max(0, (card.height - hh) // 2)
+    card = card.crop((0, top, w, top + hh)).resize((w * 2, hh * 2), Image.LANCZOS)
+    card.save(out, quality=92)
+    return out
 
 
-def title(slide, s, color=INK, size=44, y=0.5):
-    tb = text(slide, 0.7, y, 11.0, 1.0, s, size=size, color=color, font=HEAD, bold=True)
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.72), Inches(y + 1.0), Inches(0.9), Inches(0.08))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = SOFT if color == LIGHT else DARK
-    bar.line.fill.background()
-    return tb
+def framed(s, path, x, y, w, h, caption=None, cap_color=INK, accent=None, dark=False):
+    """Image with a thin keyline; optional caption under it and an orange accent bar for the 'winner'."""
+    picture(s, path, x, y, w, h)
+    box(s, x, y, w, h, None, line=rgb("#3A3733") if dark else SAND)
+    if accent:
+        box(s, x, y + h + 0.06, w, 0.07, accent)
+    if caption:
+        label(s, x, y + h + 0.18, w, caption, color=cap_color)
 
 
-def picture(slide, path, x, y, w=None, h=None):
-    if path and Path(path).exists():
-        return slide.shapes.add_picture(str(path), Inches(x), Inches(y),
-                                        width=Inches(w) if w else None, height=Inches(h) if h else None)
-    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w or 4), Inches(h or 3))
-    box.fill.solid()
-    box.fill.fore_color.rgb = DARK
-    box.line.fill.background()
-    text(slide, x + 0.2, y + (h or 3) / 2 - 0.4, (w or 4) - 0.4, 0.8, "pending", 24, LIGHT, align=PP_ALIGN.CENTER)
-
-
-def stat(slide, x, y, big, small, color=INK, sub=MID):
-    text(slide, x, y, 3.0, 1.1, big, 48, color, HEAD, bold=True)
-    text(slide, x, y + 1.05, 3.0, 1.0, small, 24, sub)
-
-
-def circle_num(slide, x, y, n, fill=SOFT, fg=DARK):
-    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(0.9), Inches(0.9))
-    c.fill.solid()
-    c.fill.fore_color.rgb = fill
-    c.line.fill.background()
-    tf = c.text_frame
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    r = tf.paragraphs[0].add_run()
-    tf.paragraphs[0].alignment = PP_ALIGN.CENTER
-    r.text, r.font.size, r.font.name, r.font.color.rgb = f"{n:02d}", Pt(26), HEAD, fg
-
-
+# ---------------------------------------------------------------- data
 def _mean(t):
     return {k: (sum(v) / len(v) if isinstance(v, list) and v else v) for k, v in t.items()}
 
 
 def load(results: Path):
     nums = json.loads((ROOT / "report/generated/numbers.json").read_text())
-    runs = {}
-    for p in (results / "runs").glob("*.json"):
-        d = json.loads(p.read_text())
-        runs[d["run_id"]] = _mean(d["test"])
     v1 = {}
     for p in (results / "real_v1_laptop").glob("real_*.json"):
         d = json.loads(p.read_text())
         if "test" in d:
-            v1[d["run_id"]] = _mean(d["test"])
-    return nums, runs, v1
+            v1[d["run_id"]] = {**_mean(d["test"]), "omega_M": (d.get("diag") or {}).get("omega_M")}
+    cubes = {}
+    for p in (results / "runs").glob("real_*_n8_s0.json"):
+        d = json.loads(p.read_text())
+        cubes[d["run_id"]] = {**_mean(d["test"]), "omega_M": (d.get("diag") or {}).get("omega_M")}
+    return nums, v1, cubes
 
 
 def cell(nums, scene, arm, dense=False, n=8):
@@ -146,176 +194,326 @@ def gap(nums, scene, arm="D"):
     return next((g for g in nums["gap"] if g["scene"] == scene and g["arm"] == arm), None)
 
 
-def ablation_chart(nums, path):
-    arms = [("A", "Vanilla"), ("C", "Occlusion\nonly"), ("B", "Mask\nonly"), ("D", "FreeNeRF\n(both)")]
-    vals = [(lab, cell(nums, "lego", a)) for a, lab in arms]
-    vals = [(lab, c["psnr"]) for lab, c in vals if c]
-    dense = cell(nums, "lego", "A", dense=True)
-    fig, ax = plt.subplots(figsize=(6.4, 4.6), dpi=200)
-    fig.patch.set_facecolor("#E4DDCF")
-    ax.set_facecolor("#E4DDCF")
-    ax.bar([v[0] for v in vals], [v[1] for v in vals], color=["#8A847A", "#8A847A", "#262626", "#262626"], width=0.62)
-    for i, (_, v) in enumerate(vals):
-        ax.text(i, v + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=17, color="#1E1E1E")
-    lo = min(v for _, v in vals) - 0.8
-    if dense:
-        ax.axhline(dense["psnr"], color="#1E1E1E", ls="--", lw=1.4)
-        ax.text(3.4, dense["psnr"] - 0.08, f"100 views {dense['psnr']:.1f}", ha="right", va="top", fontsize=15)
-    ax.set_ylim(lo, (dense["psnr"] if dense else max(v for _, v in vals)) + 0.4)
-    ax.set_ylabel("Lego PSNR (dB), 8 views", fontsize=15)
-    ax.tick_params(labelsize=15)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path, facecolor=fig.get_facecolor())
-    plt.close(fig)
+# ---------------------------------------------------------------- charts
+def style_chart(ch, dark=False, size=24):
+    ch.font.size = Pt(size)
+    ch.font.name = BODY
+    ch.font.color.rgb = PAPER if dark else INK
 
 
-def table_slide(slide, x, y, w, rows, col_w):
-    from pptx.util import Emu
-    shp = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(0.62 * len(rows)))
-    tbl = shp.table
-    for j, cw in enumerate(col_w):
-        tbl.columns[j].width = Inches(cw)
-    for i, row in enumerate(rows):
-        for j, val in enumerate(row):
-            c = tbl.cell(i, j)
-            c.fill.solid()
-            c.fill.fore_color.rgb = DARK if i == 0 else (LIGHT if i % 2 else BEIGE)
-            tf = c.text_frame
-            tf.paragraphs[0].text = ""
-            r = tf.paragraphs[0].add_run()
-            r.text = str(val)
-            r.font.size, r.font.name = Pt(24), BODY
-            r.font.bold = i == 0
-            r.font.color.rgb = LIGHT if i == 0 else INK
-            tf.paragraphs[0].alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
+def hbar_chart(s, x, y, w, h, cats, vals, colors, lo, hi, fmt='0.00', dark=False):
+    cd = CategoryChartData()
+    cd.categories = cats
+    cd.add_series("PSNR", vals)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    ch = gf.chart
+    style_chart(ch, dark)
+    ch.has_legend = False
+    ch.has_title = False
+    plot = ch.plots[0]
+    plot.gap_width = 45
+    plot.has_data_labels = True
+    dl = plot.data_labels
+    dl.number_format, dl.number_format_is_linked = fmt, False
+    dl.position = XL_LABEL_POSITION.OUTSIDE_END
+    dl.font.size, dl.font.bold = Pt(24), True
+    ser = plot.series[0]
+    for i, c in enumerate(colors):
+        pt = ser.points[i]
+        pt.format.fill.solid()
+        pt.format.fill.fore_color.rgb = c
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale = lo, hi
+    va.has_major_gridlines = False
+    va.visible = False
+    ca = ch.category_axis
+    ca.reverse_order = True                    # first category on top
+    ca.format.line.fill.background()
+    ca.tick_labels.font.size = Pt(24)
+    return ch
 
 
+def column_pairs(s, x, y, w, h, cats, series, lo=0, hi=None, fmt="0.000", dark=False):
+    cd = CategoryChartData()
+    cd.categories = cats
+    for name, vals, _ in series:
+        cd.add_series(name, vals)
+    ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), cd).chart
+    style_chart(ch, dark)
+    plot = ch.plots[0]
+    plot.gap_width, plot.overlap = 60, -10
+    plot.has_data_labels = True
+    plot.data_labels.number_format, plot.data_labels.number_format_is_linked = fmt, False
+    plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+    plot.data_labels.font.size = Pt(24)
+    for ser, (_, _, col) in zip(plot.series, series):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = col
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.TOP
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(24)
+    va = ch.value_axis
+    va.minimum_scale = lo
+    if hi:
+        va.maximum_scale = hi
+    va.visible = False
+    va.has_major_gridlines = False
+    ch.category_axis.tick_labels.font.size = Pt(24)
+    ch.category_axis.format.line.color.rgb = GREY
+    return ch
+
+
+# ---------------------------------------------------------------- slides
 def build(results: Path, out: Path):
-    nums, runs, v1 = load(results)
+    nums, v1, cubes = load(results)
     it = json.loads((results / "iters.json").read_text())
-    prs = Presentation()
-    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
-    blank = prs.slide_layouts[6]
+    I = f"{int(it['iters']):,}"
+    work = out.parent / "deck_assets"
+    work.mkdir(parents=True, exist_ok=True)
+    P = results / "previews"
+
     la, ld, lden, gl = cell(nums, "lego", "A"), cell(nums, "lego", "D"), cell(nums, "lego", "A", True), gap(nums, "lego")
     lb, lc, le = cell(nums, "lego", "B"), cell(nums, "lego", "C"), cell(nums, "lego", "E")
-    a1, d1, n1 = v1.get("real_A_n8_s0"), v1.get("real_D_n8_s0"), v1.get("real_A_ndense_s0")
-    v2 = json.loads((results / "real_colmap_report.json").read_text()) if (results / "real_colmap_report.json").exists() else None
-    v1rep = json.loads((results / "real_v1_laptop/real_colmap_report.json").read_text()) if (results / "real_v1_laptop/real_colmap_report.json").exists() else None
-    has_v2 = v2 is not None and v2 != v1rep
-    ra, rd, rn, gr = (cell(nums, "real", "A"), cell(nums, "real", "D"), cell(nums, "real", "A", True), gap(nums, "real")) if has_v2 else (None,) * 4
-    seeds = sorted({int(r.split("_s")[-1]) for r in runs if r.startswith("lego_A_n8")})
-    I = f"{int(it['iters']):,}"
-
-    # 1 title
-    s = prs.slides.add_slide(blank)
-    s.background.fill.solid(); s.background.fill.fore_color.rgb = BEIGE
-    panel = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0.5), Inches(4.6), Inches(6.5))
-    panel.fill.solid(); panel.fill.fore_color.rgb = DARK; panel.line.fill.background()
-    work = out.parent / "deck_assets"; work.mkdir(parents=True, exist_ok=True)
-    hero = circle_image(results / "previews/lego_D_n8_s0.png", work / "hero.png", crop=(400, 0, 800, 400))
-    _disc(s, 1.0, 1.0, 5.6, PALE)
-    picture(s, hero, 1.2, 1.2, w=5.2)
-    text(s, 7.2, 1.6, 6.0, 0.6, "UCS532  ·  PROBLEM 16", 24, MID)
-    text(s, 7.2, 2.2, 6.0, 1.0, "Sparse-View NeRF", 48, INK, HEAD, bold=True)
-    text(s, 7.2, 3.15, 6.0, 1.0, "with a Frequency Prior", 36, INK)
-    text(s, 7.2, 4.5, 6.0, 1.6, ["Waris 1024170155  ·  Tanishq 1024170156", "Guide: Dr. Shailendra Tiwari"], 24, MID)
-
-    # 2 problem
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "The problem")
-    text(s, 0.7, 2.0, 6.2, 4.5, ["• 100 photos: NeRF renders sharp new views",
-                                  "• 8 photos: fits them, fails elsewhere",
-                                  "• Floaters, haze, walls at the camera",
-                                  "• Question: how much of the gap does one regulariser recover?"], 28)
-    picture(s, results / "previews/lego_A_n8_s0.png", 7.4, 1.7, h=4.3)
-    text(s, 7.0, 6.25, 5.9, 0.9, "Vanilla, 8 views: truth | render | depth", 24, MID)
-
-    # 3 baseline and the gap
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Baseline and the gap")
-    stat(s, 0.7, 1.9, f"{lden['psnr'] - la['psnr']:.2f} dB", f"Lego gap: {la['psnr']:.2f} vs {lden['psnr']:.2f}")
-    if a1 and n1:
-        stat(s, 0.7, 4.2, f"{n1['psnr'] - a1['psnr']:.2f} dB", f"Desk gap: {a1['psnr']:.2f} vs {n1['psnr']:.2f}")
-    picture(s, FIG / "perview.png", 5.2, 1.8, w=7.8)
-    text(s, 5.2, 6.4, 7.8, 0.8, "• Baseline: nerfstudio vanilla-nerf, same budget", 24, MID)
-
-    # 4 method
-    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Method", LIGHT)
-    items = [("Frequency mask", "open encoding bands linearly until 70% of training"),
-             ("Occlusion loss", "0.01 x density of the first 20 samples per ray"),
-             ("Implemented by us", "nerfstudio method, evaluator, capture pipeline"),
-             ("Reused", "nerfstudio vanilla-nerf, COLMAP, LPIPS")]
-    for i, (h, b) in enumerate(items):
-        x, y = 0.7 + (i % 2) * 6.2, 2.0 + (i // 2) * 2.4
-        circle_num(s, x, y, i + 1)
-        text(s, x + 1.15, y - 0.05, 4.9, 0.6, h, 28, LIGHT, bold=True)
-        text(s, x + 1.15, y + 0.6, 4.9, 1.4, b, 24, LIGHT)
-
-    # 5 setup
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Setup")
-    stat(s, 0.7, 1.8, "8", "train views (DietNeRF)")
-    stat(s, 3.9, 1.8, "25", "held-out test views")
-    stat(s, 7.1, 1.8, I, "iterations, AMP")
-    stat(s, 10.3, 1.8, f"{len(seeds)}", f"seeds ({', '.join(map(str, seeds))})")
-    text(s, 0.7, 4.3, 12, 2.8, ["• Data: Lego, Chair, Drums + 2 scenes we captured",
-                                 "• Metrics: PSNR, SSIM, LPIPS, gap recovery rho + bootstrap CI",
-                                 f"• Hardware: Kaggle 2x Tesla T4, {it['s_per_iter']:.2f} s/iter"], 26)
-
-    # 6 main table
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Main table")
-    rows = [["Scene", "Vanilla", "FreeNeRF", "All views", "rho"],
-            ["Lego (PSNR)", f"{la['psnr']:.2f}", f"{ld['psnr']:.2f}", f"{lden['psnr']:.2f}", f"{gl['rho_psnr']:.2f}"],
-            ["Lego (LPIPS)", f"{la['lpips_alex']:.3f}", f"{ld['lpips_alex']:.3f}", f"{lden['lpips_alex']:.3f}", "–"]]
-    if a1 and d1 and n1:
-        rows.append(["Desk (PSNR)", f"{a1['psnr']:.2f}", f"{d1['psnr']:.2f}", f"{n1['psnr']:.2f}",
-                     f"{(d1['psnr'] - a1['psnr']) / (n1['psnr'] - a1['psnr']):.2f}"])
-    if ra and rd:
-        rows.append(["Cubes (PSNR)", f"{ra['psnr']:.2f}", f"{rd['psnr']:.2f}", "not run", "–"])
     l4a, l4d = cell(nums, "lego", "A", n=4), cell(nums, "lego", "D", n=4)
-    if l4a and l4d:
-        rows.append(["Lego, 4 views", f"{l4a['psnr']:.2f}", f"{l4d['psnr']:.2f}", f"{lden['psnr']:.2f}",
-                     f"{(l4d['psnr'] - l4a['psnr']) / (lden['psnr'] - l4a['psnr']):.2f}"])
-    table_slide(s, 0.7, 1.7, 11.9, rows, [3.1, 2.2, 2.2, 2.2, 2.2])
-    text(s, 0.7, 6.5, 12, 0.8, f"• Lego rho 95% CI [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]; target 0.30 not met", 24, MID)
+    a1, d1, n1 = v1.get("real_A_n8_s0"), v1.get("real_D_n8_s0"), v1.get("real_A_ndense_s0")
+    ca, cdd = cubes.get("real_A_n8_s0"), cubes.get("real_D_n8_s0")
+    seeds = sorted(int(p.stem.split("_s")[-1]) for p in (results / "runs").glob("lego_A_n8_s*.json"))
 
-    # 7 ablation
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Ablation")
-    picture(s, FIG / "ablation2.png", 0.6, 1.8, w=7.5)
-    text(s, 8.5, 2.0, 4.4, 4.8, [f"• Mask only: {lb['psnr']:.2f} dB", f"• Occlusion only: {lc['psnr']:.2f} dB",
-                                  f"• Both: {ld['psnr']:.2f} dB"] + ([f"• RegNeRF smooth: {le['psnr']:.2f} dB"] if le else []) + ["• The mask does the work"], 26)
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(W), Inches(H)
+    blank = prs.slide_layouts[6]
 
-    # 8 failure cases
-    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Failure cases", LIGHT)
-    picture(s, results / "previews/chair_D_n8_s0.png", 8.4, 1.6, h=4.6)
-    text(s, 0.7, 2.0, 7.4, 4.8, ["• Chair, Drums: every arm learned an empty image",
-                                  "• Random background did not fix it",
-                                  f"• Lego LPIPS worse: {la['lpips_alex']:.3f} -> {ld['lpips_alex']:.3f}",
-                                  "• Cubes: wall removed, geometry still wrong"], 26, LIGHT)
+    # ---- 1 cover ---------------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    background(s, INK)
+    text(s, 0.75, 0.75, 6.0, 0.5, "UCS532  ·  PROBLEM 16", size=24, color=ORANGE, spacing=2)
+    text(s, 0.75, 1.4, 6.2, 2.2, [[("Sparse-View", {})], [("NeRF", {})]], size=60, color=PAPER, font=HEAD, space=0)
+    text(s, 0.75, 3.45, 6.0, 0.8, "with a frequency prior", size=36, color=SAND, font=HEAD, italic=True)
+    box(s, 0.77, 4.45, 0.7, 0.06, ORANGE)
+    text(s, 0.75, 4.85, 5.6, 2.4, ["Waris  ·  1024170155", "Tanishq  ·  1024170156", "Guide: Dr. Shailendra Tiwari"],
+         size=24, color=DIM, space=8)
+    tx, ty, tw = 6.6, 1.75, 2.0
+    shots = [(tile(P / "lego_A_n4_s0.png", 1, 0, work / "c_gt.jpg"), "Truth", None),
+             (tile(P / "lego_A_n4_s0.png", 1, 1, work / "c_van.jpg"), "Vanilla", None),
+             (tile(P / "lego_D_n4_s0.png", 1, 1, work / "c_free.jpg"), "FreeNeRF", ORANGE)]
+    for i, (pth, cap, acc) in enumerate(shots):
+        x = tx + i * (tw + 0.12)
+        framed(s, pth, x, ty, tw, tw * 378 / 400, cap, cap_color=ORANGE if acc else PAPER, accent=acc, dark=True)
+    text(s, tx, 4.85, 6.3, 1.4,
+         [[("Only 4 input photos. ", {"color": PAPER}), ("Unseen view.", {"color": DIM})],
+          [(f"{l4a['psnr']:.2f} dB", {"color": GREY, "bold": True}), ("  →  ", {"color": DIM}),
+           (f"{l4d['psnr']:.2f} dB", {"color": ORANGE, "bold": True})]], size=24)
 
-    # 9 extension
-    s = prs.slides.add_slide(blank); bg(s, BEIGE); title(s, "Our extension")
-    picture(s, results / "real_v1_laptop/R5_qualitative_real.png", 0.7, 1.75, h=3.6)
-    if has_v2:
-        picture(s, results / "figures/R5_qualitative_real.png", 4.4, 1.75, h=3.6)
-    picture(s, FIG / "omega.png", 8.3, 1.9, w=4.6)
-    text(s, 0.7, 5.6, 12, 1.6, ["• Desk and cubes: vanilla builds a wall at the camera, FreeNeRF removes it",
-                                 "• Independent PyTorch NeRF agrees: floaters removed"], 24)
+    # ---- 2 problem -------------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 1, "Problem", "Eight photos are not enough")
+    bullets(s, 0.75, 2.4, 5.6, 4.6, ["NeRF learns a 3D scene from posed photos",
+                                     "100 views: sharp new viewpoints",
+                                     "8 views: fits the photos, fails in between",
+                                     "Our question: how much of that gap can one prior win back?"])
+    pv = P / "lego_A_n8_s0.png"
+    for i, (r, c, cap) in enumerate([(1, 0, "Truth"), (1, 1, "Vanilla"), (1, 2, "Its depth")]):
+        framed(s, tile(pv, r, c, work / f"p_{i}.jpg"), 6.75 + i * 2.07, 2.45, 1.95, 1.95 * 378 / 400, cap)
+    text(s, 6.75, 5.15, 6.1, 1.6, [[("Vanilla NeRF, 8 views. ", {"bold": True, "color": INK}),
+                                     ("Floaters", {"bold": True, "color": ORANGE}),
+                                     (" in the depth: blobs that only look right from the training cameras.", {})]],
+         size=24, color=MUTED)
 
-    # 10 limitations + repo
-    s = prs.slides.add_slide(blank); bg(s, DARK); title(s, "Limitations", LIGHT)
-    text(s, 0.7, 1.9, 12, 3.0, [f"• {I} iterations on a free T4, not the paper's schedule",
-                                 "• One seed for ablations, sweep and real scenes",
-                                 "• Chair, Drums collapsed: one synthetic scene for H2",
-                                 "• No 16-view point, no cubes dense reference"], 26, LIGHT)
-    text(s, 0.7, 5.0, 12, 2.3, ["github.com/warismittal/freenerf-nerfstudio",
-                                 "Waris & Tanishq (equal): design, capture, PyTorch impl., analysis",
-                                 "AI assistance (declared): nerfstudio code, Kaggle runs, drafting help"], 24, LIGHT)
+    # ---- 3 baseline and the gap ------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 2, "Baseline and the gap", "The gap we are trying to close")
+    lo, hi, x0, x1, yb = 22.0, 25.8, 0.9, 12.4, 3.75
+
+    def X(v):
+        return x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    box(s, x0, yb - 0.05, x1 - x0, 0.1, SAND)
+    box(s, X(la["psnr"]), yb - 0.09, X(lden["psnr"]) - X(la["psnr"]), 0.18, GREY)
+    box(s, X(la["psnr"]), yb - 0.09, X(ld["psnr"]) - X(la["psnr"]), 0.18, ORANGE)
+    for v, col, d in ((la["psnr"], GREY, 0.42), (ld["psnr"], ORANGE, 0.42), (lden["psnr"], INK, 0.42)):
+        box(s, X(v) - d / 2, yb - d / 2, d, d, col, line=PAPER, shape=MSO_SHAPE.OVAL)
+    text(s, X(la["psnr"]) - 1.6, yb + 0.4, 3.2, 1.0, [f"{la['psnr']:.2f}", "Vanilla, 8 views"], size=24, color=MUTED,
+         align=PP_ALIGN.CENTER, space=0)
+    text(s, X(ld["psnr"]) - 0.2, yb - 1.25, 3.4, 1.0, [[(f"{ld['psnr']:.2f}", {"bold": True})], "FreeNeRF, 8 views"],
+         size=24, color=ORANGE, space=0)
+    text(s, X(lden["psnr"]) - 3.2, yb - 1.25, 3.4, 1.0, [[(f"{lden['psnr']:.2f}", {"bold": True})], "All 100 views"],
+         size=24, color=INK, align=PP_ALIGN.RIGHT, space=0)
+    stats = [(f"{lden['psnr'] - la['psnr']:.2f} dB", "PSNR gap on Lego", INK),
+             (f"ρ = {gl['rho_psnr']:.2f}", "share of the gap recovered", ORANGE),
+             (f"[{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]", "95% bootstrap interval", INK)]
+    for i, (big, small, col) in enumerate(stats):
+        x = 0.75 + i * 4.15
+        if i:
+            line(s, x - 0.3, 5.3, x - 0.3, 6.75, SAND, 1.25)
+        text(s, x, 5.2, 3.9, 0.9, big, size=40, color=col, font=HEAD)
+        text(s, x, 6.1, 3.9, 0.6, small, size=24, color=MUTED)
+
+    # ---- 4 method --------------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 3, "Method", "Two small changes to vanilla NeRF", dark=True)
+    # left: frequency mask, three snapshots of the 10 encoding bands
+    text(s, 0.75, 2.3, 6.0, 0.5, [[("1  ", {"color": ORANGE, "bold": True}), ("Frequency mask", {"bold": True})]],
+         size=28, color=PAPER)
+    L, bw, gx = 10, 0.15, 0.06
+    for j, (frac, cap) in enumerate(((0.15, "start"), (0.5, "mid"), (1.0, "70%+"))):
+        bx = 0.75 + j * 2.05
+        for k in range(L):
+            a = max(0.0, min(1.0, frac * L - k))
+            hgt = 0.35 + 0.11 * k
+            yb0 = 4.55
+            box(s, bx + k * (bw + gx), yb0 - hgt, bw, hgt, ORANGE if a >= 1 else (rgb("#7A5236") if a > 0 else rgb("#3A3733")))
+        label(s, bx, 4.7, 1.9, cap, color=DIM)
+    bullets(s, 0.75, 5.35, 6.0, 1.6, ["Low frequencies first, fine detail later"], color=PAPER, size=24)
+    # right: occlusion penalty on the first samples of each ray
+    text(s, 7.1, 2.3, 5.6, 0.5, [[("2  ", {"color": ORANGE, "bold": True}), ("Occlusion penalty", {"bold": True})]],
+         size=28, color=PAPER)
+    cam = box(s, 7.1, 3.55, 0.55, 0.55, PAPER, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
+    cam.rotation = 90
+    line(s, 7.75, 3.83, 12.6, 3.83, rgb("#5A5650"), 1.25)
+    for k in range(32):
+        cx = 7.85 + k * 0.148
+        box(s, cx, 3.77, 0.12, 0.12, ORANGE if k < 10 else rgb("#5A5650"), shape=MSO_SHAPE.OVAL)
+    line(s, 7.85, 4.15, 7.85 + 9 * 0.148 + 0.12, 4.15, ORANGE, 2)
+    label(s, 7.1, 4.3, 5.6, "first 20 of 64 samples: density × 0.01", color=DIM)
+    bullets(s, 7.1, 5.35, 5.6, 1.6, ["Stops walls forming at the camera"], color=PAPER, size=24)
+    line(s, 6.75, 2.35, 6.75, 6.2, rgb("#3A3733"), 1.25)
+    text(s, 0.75, 6.4, 6.0, 0.9, [[("Ours  ", {"color": ORANGE, "bold": True}), ("method, evaluator, capture", {})]],
+         size=24, color=SAND)
+    text(s, 7.1, 6.4, 5.6, 0.9, [[("Reused  ", {"color": ORANGE, "bold": True}), ("nerfstudio, COLMAP, LPIPS", {})]],
+         size=24, color=SAND)
+
+    # ---- 5 setup ---------------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 4, "Setup", "One budget for every arm")
+    figs = [("8", "training views"), ("25", "held-out test views"), (I, "iterations, AMP"),
+            (str(len(seeds)), "seeds: " + ", ".join(map(str, seeds)))]
+    for i, (big, small) in enumerate(figs):
+        x = 0.75 + i * 3.1
+        if i:
+            line(s, x - 0.3, 2.45, x - 0.3, 4.2, SAND, 1.25)
+        text(s, x, 2.3, 2.9, 1.2, big, size=64, color=ORANGE if i == 2 else INK, font=HEAD)
+        text(s, x, 3.6, 2.8, 0.6, small, size=24, color=MUTED)
+    bullets(s, 0.75, 4.75, 12.0, 2.4, ["Data: Lego, Chair, Drums + two scenes we photographed",
+                                        "Metrics: PSNR, SSIM, LPIPS, gap recovery ρ, bootstrap 95% CI",
+                                        f"Hardware: Kaggle 2× Tesla T4, {it['s_per_iter']:.2f} s per iteration"], size=24)
+
+    # ---- 6 main table ----------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 5, "Main result", "A little help at 8 views, a lot at 4")
+    rows = [("Scene", "Vanilla", "FreeNeRF", "All views", "ρ"),
+            ("Lego · PSNR", f"{la['psnr']:.2f}", f"{ld['psnr']:.2f}", f"{lden['psnr']:.2f}", f"{gl['rho_psnr']:.2f}"),
+            ("Lego · LPIPS", f"{la['lpips_alex']:.3f}", f"{ld['lpips_alex']:.3f}", f"{lden['lpips_alex']:.3f}", "–")]
+    if a1 and d1 and n1:
+        rows.append(("Desk · PSNR", f"{a1['psnr']:.2f}", f"{d1['psnr']:.2f}", f"{n1['psnr']:.2f}",
+                     f"{(d1['psnr'] - a1['psnr']) / (n1['psnr'] - a1['psnr']):.2f}"))
+    if ca and cdd:
+        rows.append(("Cubes · PSNR", f"{ca['psnr']:.2f}", f"{cdd['psnr']:.2f}", "not run", "–"))
+    rows.append(("Lego, 4 views", f"{l4a['psnr']:.2f}", f"{l4d['psnr']:.2f}", f"{lden['psnr']:.2f}",
+                 f"{(l4d['psnr'] - l4a['psnr']) / (lden['psnr'] - l4a['psnr']):.2f}"))
+    cw = [2.55, 1.55, 1.85, 1.75, 1.0]
+    ty0, rh = 2.3, 0.66
+    for i, row in enumerate(rows):
+        y = ty0 + i * rh
+        if i == len(rows) - 1:
+            box(s, 0.65, y - 0.04, sum(cw) + 0.2, rh, SAND)
+        x = 0.75
+        for j, v in enumerate(row):
+            col = ORANGE if j == 2 and i else (MUTED if i == 0 else INK)
+            text(s, x, y + 0.08, cw[j], rh, v, size=24, color=col, bold=(i == 0 or j == 2),
+                 align=PP_ALIGN.LEFT if j == 0 else PP_ALIGN.RIGHT)
+            x += cw[j]
+        line(s, 0.75, y + rh - 0.04, 0.75 + sum(cw), y + rh - 0.04, INK if i == 0 else SAND, 1.5 if i == 0 else 1)
+    # callout card
+    box(s, 9.95, 2.3, 2.7, 3.95, INK)
+    box(s, 9.95, 2.3, 0.09, 3.95, ORANGE)
+    text(s, 10.25, 2.55, 2.3, 0.5, "4 VIEWS", size=24, color=DIM, spacing=2)
+    text(s, 10.25, 3.05, 2.3, 1.0, f"+{l4d['psnr'] - l4a['psnr']:.2f}", size=54, color=ORANGE, font=HEAD)
+    text(s, 10.25, 4.05, 2.3, 2.0, ["dB on Lego", f"{l4a['psnr']:.2f} → {l4d['psnr']:.2f}"], size=24, color=PAPER, space=4)
+    text(s, 0.75, 6.65, 12.0, 0.5, f"Lego 8-view ρ interval [{gl['rho_psnr_lo']:.2f}, {gl['rho_psnr_hi']:.2f}]: "
+         "our 0.30 target is not met", size=24, color=MUTED)
+
+    # ---- 7 ablation ------------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 6, "Ablation", "The frequency mask does the work")
+    arms = [("Vanilla", la, GREY), ("Occlusion only", lc, BLUE), ("Mask only", lb, GREEN), ("FreeNeRF", ld, ORANGE)]
+    if le:
+        arms.append(("RegNeRF", le, PLUM))
+    hbar_chart(s, 0.55, 2.2, 7.4, 4.9, [a[0] for a in arms], [a[1]["psnr"] for a in arms], [a[2] for a in arms],
+               lo=19.5, hi=24.2)
+    dv = lambda c: f'{c["psnr"] - la["psnr"]:+.2f}'.replace("-", "−")  # noqa: E731
+    items = [f"Mask only {dv(lb)} dB", f"Occlusion only {dv(lc)} dB", f"Both {dv(ld)} dB"]
+    if le:
+        items.append(f"RegNeRF {dv(le)} dB, 1.4× slower")
+    bullets(s, 8.35, 2.45, 4.4, 3.4, items, size=24)
+    text(s, 8.35, 5.75, 4.4, 1.2, f"Lego, 8 views, PSNR in dB. All 100 views: {lden['psnr']:.2f}", size=24, color=MUTED)
+
+    # ---- 8 failure cases -------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 7, "Failure cases", "Where it breaks", dark=True)
+    cards = [(pair(P / "chair_A_ndense_s0.png", 1, work / "f_chair.jpg"), "Chair, Drums",
+              "Empty field in every arm, even with 100 views"),
+             (pair(P / "real_D_n8_s0.png", 1, work / "f_cubes.jpg"), "Cubes",
+              "Wall removed, geometry still wrong"),
+             (pair(P / "lego_D_n8_s0.png", 2, work / "f_lego.jpg"), "Lego",
+              f"PSNR up, LPIPS worse: {la['lpips_alex']:.3f} → {ld['lpips_alex']:.3f}")]
+    for i, (pth, head, body) in enumerate(cards):
+        x = 0.75 + i * 4.1
+        framed(s, pth, x, 2.3, 3.8, 2.6, dark=True)
+        text(s, x, 5.1, 3.8, 0.5, head, size=26, color=ORANGE, bold=True)
+        text(s, x, 5.65, 3.8, 1.4, body, size=24, color=PAPER)
+    text(s, 0.75, 6.75, 12.0, 0.5, "Each image: ground truth left, our render right", size=24, color=DIM)
+
+    # ---- 9 extension -----------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 8, "Our extension", "We photographed our own scenes")
+    sheet = FIG / "capture2_sheet.jpg"
+    if sheet.exists():
+        im = Image.open(sheet)
+        framed(s, sheet, 0.75, 2.3, 3.7, 3.7 * im.height / im.width, "77 phone photos")
+    framed(s, tile(P / "real_A_n8_s0.png", 1, 2, work / "e_vd.jpg"), 4.75, 2.3, 1.75, 1.75 * 378 / 400, "Vanilla")
+    text(s, 4.75, 4.85, 3.7, 1.0, "Depth. Dark = a wall at the lens", size=24, color=MUTED)
+    framed(s, tile(P / "real_D_n8_s0.png", 1, 2, work / "e_fd.jpg"), 6.65, 2.3, 1.75, 1.75 * 378 / 400, "FreeNeRF", accent=ORANGE,
+           cap_color=ORANGE)
+    cats, van, fre = [], [], []
+    if a1 and d1:
+        cats.append("Desk"); van.append(a1["omega_M"]); fre.append(d1["omega_M"])
+    if ca and cdd:
+        cats.append("Cubes"); van.append(ca["omega_M"]); fre.append(cdd["omega_M"])
+    if cats:
+        column_pairs(s, 8.75, 2.0, 4.1, 3.6, cats, [("Vanilla", van, GREY), ("FreeNeRF", fre, ORANGE)], lo=0, hi=0.42,
+                     fmt="0.00")
+        text(s, 8.75, 5.6, 4.1, 0.5, "Weight in first 20 samples", size=24, color=MUTED, align=PP_ALIGN.CENTER)
+    bullets(s, 0.75, 6.05, 12.2, 1.3, ["Vanilla builds a wall at the camera; FreeNeRF removes it in both scenes",
+                                        "Our own PyTorch NeRF agrees: the mask removes floaters"], size=24, space=6)
+
+    # ---- 10 limitations + repo -------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    header(s, 9, "Limitations", "What we could not show", dark=True)
+    bullets(s, 0.75, 2.3, 7.0, 4.2, [f"{I} iterations on a free T4, not the paper's schedule",
+                                      "One seed for ablations, sweep and real scenes",
+                                      "Chair and Drums collapsed: H2 rests on Lego alone",
+                                      "No 16-view point, no cubes all-view reference"], color=PAPER, size=24, space=16)
+    box(s, 8.2, 2.3, 4.4, 3.75, INK2)
+    box(s, 8.2, 2.3, 4.4, 0.08, ORANGE)
+    text(s, 8.5, 2.6, 3.9, 0.5, "CODE AND RESULTS", size=24, color=DIM, spacing=2)
+    text(s, 8.5, 3.15, 3.9, 1.2, ["github.com/", "warismittal/", "freenerf-nerfstudio"], size=24, color=ORANGE,
+         font=HEAD, bold=True, space=0)
+    text(s, 8.5, 4.55, 3.9, 1.4, ["bash run_all.sh", "seeds fixed and logged"], size=24, color=SAND, space=6)
+    text(s, 0.75, 6.4, 12.0, 0.9, [[("Waris & Tanishq, equal work. ", {"color": PAPER, "bold": True}),
+                                      ("AI assistance declared: nerfstudio code, Kaggle runs, drafting.", {"color": DIM})]],
+         size=24)
     return prs
 
 
 def check(prs):
-    bad = [(i + 1, r.font.size.pt) for i, s in enumerate(prs.slides) for sh in s.shapes if sh.has_text_frame
-           for p in sh.text_frame.paragraphs for r in p.runs if r.font.size is not None and r.font.size.pt < MIN_PT]
+    bad = []
+    for i, sl in enumerate(prs.slides):
+        for sh in sl.shapes:
+            if sh.has_text_frame:
+                for p in sh.text_frame.paragraphs:
+                    for r in p.runs:
+                        if r.font.size is not None and r.font.size < Pt(MIN_PT):
+                            bad.append((i + 1, r.text[:30], r.font.size.pt))
     assert len(prs.slides) <= 10, "brief: at most 10 slides"
     assert not bad, f"fonts below {MIN_PT} pt: {bad}"
 

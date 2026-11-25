@@ -15,14 +15,16 @@ const C = D.cells, G = D.gaps;
 const f = (x, n = 2) => (x === null || x === undefined || Number.isNaN(x) ? "–" : Number(x).toFixed(n));
 const TITLE = "Sparse-View NeRF with a Frequency Prior";
 const FONT = "Times New Roman";
-const GREEN = "2E5E4E", PALE = "E8F0EC";
+const GREEN = "2E5E4E", PALE = "E8F0EC", ORANGE = "C8743C", GREYT = "6B655C", ZEBRA = "F6F3EE";
+const HEADF = "Georgia";
 const has = (k) => C[k] !== undefined;
 let figNo = 0, tabNo = 0, capFig = 3, sec4 = 0;
 const S4 = (t) => H2(`4.${++sec4} ${t}`);
 const figs = [], tabs = [];
 
 // ---------------------------------------------------------------- helpers
-const run = (t, o = {}) => new TextRun({ text: t, font: FONT, size: o.size || 24, bold: o.bold, italics: o.italics, color: o.color });
+const run = (t, o = {}) => new TextRun({ text: t, font: o.font || FONT, size: o.size || 24, bold: o.bold, italics: o.italics, color: o.color,
+  characterSpacing: o.spacing });
 function P(content, o = {}) {
   const children = (Array.isArray(content) ? content : [content]).map((c) => (typeof c === "string" ? run(c, o) : c));
   return new Paragraph({ children, alignment: o.align || AlignmentType.JUSTIFIED, spacing: { after: o.after ?? 120, line: 340 },
@@ -33,12 +35,27 @@ function R(text, o = {}) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
   return P(parts.map((p) => (p.startsWith("**") ? run(p.slice(2, -2), { ...o, bold: true }) : run(p, o))), o);
 }
+const LEDE = {
+  1: "Why eight photographs are not enough, what we set out to measure, and who has tried before.",
+  2: "The pipeline, the two regularisers in equations, and the experiment we committed to before running it.",
+  3: "How the method was built and run on a free GPU budget, and what broke on the way.",
+  4: "What the runs show: a small gain at 8 views, a large one at 4, and two scenes that failed for every arm.",
+  5: "What we learned, what we could not show, and what we would try next.",
+};
 const H1 = (num, t) => [
   new Paragraph({ children: [new PageBreak()] }),
-  new Paragraph({ heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, children: [run(`CHAPTER ${num}`, { size: 32, bold: true }),
-    new TextRun({ break: 1 }), run(t.toUpperCase(), { size: 32, bold: true })] }),
+  new Paragraph({ spacing: { before: 600, after: 0 }, children: [run(`CHAPTER ${num}`, { size: 22, bold: true, color: ORANGE, spacing: 60 })] }),
+  new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { before: 60, after: 120 },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: ORANGE, space: 8 } },
+    children: [run(t, { size: 48, font: HEADF, color: "262626" })] }),
+  new Paragraph({ spacing: { before: 120, after: 360 }, children: [run(LEDE[num] || "", { size: 24, italics: true, color: GREYT })] }),
 ];
-const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [run(t, { size: 28, bold: true })] });
+const H2 = (t) => {
+  const m = t.match(/^(\d+(?:\.\d+)*)\s+(.*)$/);
+  return new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 320, after: 140 }, keepNext: true,
+    children: m ? [run(m[1] + "  ", { size: 28, bold: true, color: ORANGE, font: HEADF }), run(m[2], { size: 28, bold: true, font: HEADF, color: GREEN })]
+      : [run(t, { size: 28, bold: true, font: HEADF, color: GREEN })] });
+};
 const H3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [run(t, { size: 25, bold: true })] });
 const bullet = (t) => new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 60, line: 320 },
   children: t.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p) => (p.startsWith("**") ? run(p.slice(2, -2), { bold: true }) : run(p))) });
@@ -81,26 +98,43 @@ function table(caption, header, rows, widths) {
   const tot = widths.reduce((a, b) => a + b, 0);
   const ws = widths.map((x) => Math.round((x * W) / tot));
   ws[ws.length - 1] += W - ws.reduce((a, b) => a + b, 0);
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
+  const border = { style: BorderStyle.SINGLE, size: 4, color: "C9C2B6" };
   const borders = { top: border, bottom: border, left: border, right: border };
-  const mk = (cells, head) => new TableRow({ tableHeader: head, children: cells.map((c, i) => new TableCell({
+  const mk = (cells, head, ri = 0) => new TableRow({ tableHeader: head, children: cells.map((c, i) => new TableCell({
     width: { size: ws[i], type: WidthType.DXA }, borders, margins: { top: 60, bottom: 60, left: 100, right: 100 },
-    shading: head ? { type: ShadingType.CLEAR, fill: GREEN, color: "auto" } : undefined,
+    shading: head ? { type: ShadingType.CLEAR, fill: GREEN, color: "auto" } : (ri % 2 ? { type: ShadingType.CLEAR, fill: ZEBRA, color: "auto" } : undefined),
     children: [new Paragraph({ alignment: i === 0 ? AlignmentType.LEFT : AlignmentType.CENTER,
       children: [run(String(c), { size: 21, bold: head, color: head ? "FFFFFF" : undefined })] })] })) });
   return [
     new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 80 }, children: [run(label, { size: 21, bold: true })] }),
-    new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows: [mk(header, true), ...rows.map((r) => mk(r, false))] }),
+    new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows: [mk(header, true), ...rows.map((r, ri) => mk(r, false, ri))] }),
     P("", { after: 120 }),
   ];
 }
 
 function callout(title, text) {
-  const b = { style: BorderStyle.SINGLE, size: 12, color: GREEN };
+  const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const bar = { style: BorderStyle.SINGLE, size: 36, color: ORANGE };
   return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ children: [new TableCell({
-    width: { size: W, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: PALE, color: "auto" },
-    borders: { top: b, bottom: b, left: b, right: b }, margins: { top: 120, bottom: 120, left: 200, right: 200 },
-    children: [P(run(title, { bold: true, color: GREEN }), { after: 60 }), P(text, { italics: true, after: 0 })] })] })] }), P("", { after: 120 })];
+    width: { size: W, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: ZEBRA, color: "auto" },
+    borders: { top: none, bottom: none, left: bar, right: none }, margins: { top: 140, bottom: 140, left: 260, right: 220 },
+    children: [P(run(title.toUpperCase(), { bold: true, color: ORANGE, size: 20, spacing: 40 }), { after: 60 }), P(text, { italics: true, after: 0 })] })] })] }), P("", { after: 120 })];
+}
+// a row of big numbers, used once per key chapter ("at a glance")
+function statRow(items) {
+  const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const sep = { style: BorderStyle.SINGLE, size: 6, color: "D8D2C6" };
+  const cw = Math.floor(W / items.length);
+  return [new Table({ width: { size: cw * items.length, type: WidthType.DXA }, columnWidths: items.map(() => cw),
+    rows: [new TableRow({ children: items.map(([big, small, col], i) => new TableCell({ width: { size: cw, type: WidthType.DXA },
+      borders: { top: none, bottom: none, right: none, left: i ? sep : none }, margins: { top: 80, bottom: 80, left: 200, right: 120 },
+      children: [new Paragraph({ spacing: { after: 40 }, children: [run(big, { size: 44, font: HEADF, color: col || ORANGE })] }),
+        new Paragraph({ spacing: { after: 0 }, children: [run(small, { size: 20, color: GREYT })] })] })) })] }), P("", { after: 160 })];
+}
+function pullQuote(t) {
+  return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 240, after: 240, line: 360 }, indent: { left: 567, right: 567 },
+    border: { left: { style: BorderStyle.SINGLE, size: 24, color: ORANGE, space: 14 } },
+    children: [run(`“${t}”`, { size: 30, italics: true, font: HEADF, color: "262626" })] });
 }
 
 // ---------------------------------------------------------------- numbers used in prose
@@ -118,15 +152,18 @@ const hyp = Object.fromEntries(D.hyp.map((h) => [h.id, h.status]));
 const titlePage = [
   P(run("UCS532: Computer Vision", { size: 32, bold: true }), { align: AlignmentType.CENTER, after: 60 }),
   P(run("Project Report", { size: 26, italics: true }), { align: AlignmentType.CENTER, after: 400 }),
-  P(run("Sparse-View NeRF", { size: 52, bold: true, color: GREEN }), { align: AlignmentType.CENTER, after: 60 }),
+  P(run("Sparse-View NeRF", { size: 60, font: HEADF, color: GREEN }), { align: AlignmentType.CENTER, after: 60 }),
   P(run("How much of the sparse-view gap does a frequency prior recover?", { size: 26, bold: true }), { align: AlignmentType.CENTER, after: 60 }),
-  P(run("FreeNeRF re-implemented in nerfstudio, evaluated on synthetic and self-captured scenes", { size: 22, italics: true }), { align: AlignmentType.CENTER, after: 600 }),
+  P(run("FreeNeRF re-implemented in nerfstudio, evaluated on synthetic and self-captured scenes", { size: 22, italics: true }), { align: AlignmentType.CENTER, after: 200 }),
+  ...(D.figs.teaser ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new ImageRun({ type: "png",
+    data: fs.readFileSync(path.join(HERE, D.figs.teaser.path)), transformation: { width: 600, height: Math.round(600 * D.figs.teaser.h / D.figs.teaser.w) } })] }),
+    P(run("One unseen view of Lego: truth, then vanilla and FreeNeRF trained on 4 and on 8 photos", { size: 18, italics: true, color: GREYT }), { align: AlignmentType.CENTER, after: 360 })] : [P("", { after: 400 })]),
   P(run("Under the Guidance of", { italics: true }), { align: AlignmentType.CENTER, after: 40 }),
   P(run("Dr. Shailendra Tiwari", { bold: true, size: 26 }), { align: AlignmentType.CENTER, after: 40 }),
-  P("Thapar Institute of Engineering & Technology", { align: AlignmentType.CENTER, after: 600 }),
+  P("Thapar Institute of Engineering & Technology", { align: AlignmentType.CENTER, after: 360 }),
   P(run("Submitted By:", { bold: true, size: 26 }), { align: AlignmentType.CENTER, after: 120 }),
-  P("Waris\t1024170155", { align: AlignmentType.CENTER, after: 40 }),
-  P("Tanishq\t1024170156", { align: AlignmentType.CENTER, after: 600 }),
+  P("Waris  ·  1024170155", { align: AlignmentType.CENTER, after: 40 }),
+  P("Tanishq  ·  1024170156", { align: AlignmentType.CENTER, after: 360 }),
   P(run("Computer Science & Engineering Department", { bold: true }), { align: AlignmentType.CENTER, after: 40 }),
   P(run("Thapar Institute of Engineering & Technology, Patiala", { bold: true }), { align: AlignmentType.CENTER, after: 240 }),
   P(run("November 2026", { bold: true }), { align: AlignmentType.CENTER }),
@@ -187,6 +224,7 @@ const ch1 = [
   H2("1.1 Introduction to the Project"),
   P("A Neural Radiance Field represents a scene as a small neural network that, for any 3D point and viewing direction, predicts a density and a colour. Rendering a pixel means marching along the camera ray, querying the network at many points and blending the colours by density. Training simply asks the rendered pixels to match the photographs. With enough photographs from enough directions this produces strikingly realistic novel views."),
   P("The catch is the word “enough”. Real users rarely have a hundred calibrated photographs; a phone capture of an object often has a handful. With few views, many different 3D scenes explain the same training images equally well, and the network happily picks one that is wrong from every other angle. This project studies one published fix for that failure, FreeNeRF [2], and measures how much it actually helps under a realistic student compute budget."),
+  ...figure("teaser", "One held-out Lego view. With 4 input photos vanilla NeRF collapses into haze while FreeNeRF keeps the shape; with 8 photos both find it. Numbers are PSNR on this view", 6.3),
   ...callout("The project in one sentence", "Train NeRF on 8 photos with and without FreeNeRF’s frequency prior, measure how much of the gap to a 100-photo model the prior recovers, and check the answer on scenes we photographed ourselves."),
   H2("1.2 Problem Statement"),
   P("Sparse-view NeRF fails in characteristic ways:"),
@@ -387,6 +425,9 @@ const realText = () => {
 const ch4 = [
   ...H1(4, "Results"),
   P(`All results below come from ${D.n_runs} logged, seeded runs at ${Number(it.iters).toLocaleString("en-US")} iterations each, evaluated on held-out views that no model saw during training.`),
+  ...statRow([[`+${f(gl.dpsnr_vs_A)} dB`, "Lego, 8 views (ρ " + f(gl.rho_psnr) + ")"],
+    [`+${f(C.lego_D_n4.psnr - C.lego_A_n4.psnr)} dB`, "Lego, 4 views"],
+    [`${f(v1a.omega_M)} → ${f(v1d.omega_M)}`, "near-camera weight, desk", GREEN]]),
   S4("Main Result"),
   ...table("Main results at 8 input views (PSNR in dB; ρ with 95% bootstrap interval)", ["Scene", "Arm", "Seeds", "PSNR ↑", "SSIM ↑", "LPIPS ↓", "ρ"], mainRows, [1.1, 1.6, 0.6, 0.8, 0.8, 0.8, 1.3]),
   P(`FreeNeRF helps on Lego: +${f(gl.dpsnr_vs_A)} dB, recovering ρ = ${f(gl.rho_psnr)} of the gap, with an interval that excludes zero. The gain is real but smaller than the paper reports, and LPIPS gets slightly worse (${f(la.lpips_alex, 3)} → ${f(ld.lpips_alex, 3)}): the mask removes floaters but also delays fine texture, which our short schedule does not fully recover. The primary hypothesis H2 asked for ρ ≥ 0.30 and a 0.05 LPIPS improvement on two synthetic scenes; it is ${hyp.H2}.`),
@@ -418,6 +459,7 @@ const ch5 = [
   ...H1(5, "Conclusion and Future Scope"),
   H2("5.1 Conclusion"),
   P(`We re-implemented FreeNeRF in nerfstudio, measured it with a pre-registered protocol and checked it on our own photographs and in a second code base. FreeNeRF reliably removes the artefacts it was designed for: floaters on Lego and the near-camera wall on our desk scene. Under a fair, equal budget its gain on Lego at 8 views is modest (ρ = ${f(gl.rho_psnr)}), and the ablation pins that gain on the frequency mask. Where vanilla NeRF fails badly the prior makes a large difference: +${f(C.lego_D_n4.psnr - C.lego_A_n4.psnr)} dB on Lego at 4 views and a removed near-camera wall on both of our captures. It is not a cure for missing parallax: on the cubes scene the wall went away but the geometry stayed wrong. RegNeRF’s smoothness prior, run as a comparator, was worse than doing nothing on Lego.`),
+  pullQuote("The prior fixes where density goes near the camera. It cannot invent the parallax that eight photographs never recorded."),
   H2("5.2 Challenges Faced"),
   bullet("Free GPU time: about 30 GPU-hours per week on T4s that run vanilla NeRF slowly; this set the iteration budget."),
   bullet("Kaggle sessions that stopped when the kernel looked idle, queued background jobs and an export that ran out of memory."),
@@ -462,8 +504,8 @@ const lists = [
 ];
 
 const header = new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: GREEN, space: 4 } },
-  children: [run("Sparse-View NeRF – Project Report", { size: 18, italics: true, color: "555555" })] })] });
-const footer = (fmt) => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] });
+  children: [run("SPARSE-VIEW NERF", { size: 16, bold: true, color: ORANGE, spacing: 30 }), run("   ·   UCS532 Project Report", { size: 18, italics: true, color: "555555" })] })] });
+const footer = (fmt) => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: HEADF, size: 20, color: GREEN })] })] });
 const pageBorder = { pageBorderTop: { style: BorderStyle.SINGLE, size: 6, color: GREEN, space: 24 }, pageBorderBottom: { style: BorderStyle.SINGLE, size: 6, color: GREEN, space: 24 },
   pageBorderLeft: { style: BorderStyle.SINGLE, size: 6, color: GREEN, space: 24 }, pageBorderRight: { style: BorderStyle.SINGLE, size: 6, color: GREEN, space: 24 },
   pageBorders: { display: PageBorderDisplay.ALL_PAGES, offsetFrom: PageBorderOffsetFrom.TEXT } };
