@@ -117,6 +117,30 @@ def header(s, num, kicker, title, dark=False):
     text(s, 9.6, 0.45, 3.0, 0.45, "UCS532 · P16", size=24, color=DIM if dark else GREY, align=PP_ALIGN.RIGHT)
 
 
+def arrow(s, x1, y1, x2, y2, color=ORANGE, wt=2.25):
+    c = line(s, x1, y1, x2, y2, color, wt)
+    ln = c.line._get_or_add_ln()
+    tail = ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"})
+    ln.append(tail)
+    return c
+
+
+def flow(s, x, y, h, chips, dark=False, gap=0.36):
+    """Horizontal chain of labelled chips joined by arrows; chips flagged True are FreeNeRF's additions."""
+    cx = x
+    for i, (t, hot) in enumerate(chips):
+        w = 0.45 + 0.155 * len(t)
+        fill = ORANGE if hot else (INK2 if dark else WHITE)
+        b = box(s, cx, y, w, h, fill, line=None if hot else (rgb("#4A4640") if dark else SAND), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        b.adjustments[0] = 0.3
+        text(s, cx, y, w, h, t, size=24, color=INK if hot else (PAPER if dark else INK), bold=hot,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        if i < len(chips) - 1:
+            arrow(s, cx + w + 0.05, y + h / 2, cx + w + gap - 0.05, y + h / 2, color=DIM if dark else GREY, wt=1.75)
+        cx += w + gap
+    return cx
+
+
 def label(s, x, y, w, t, color=INK, align=PP_ALIGN.LEFT, bold=False, size=24):
     return text(s, x, y, w, 0.45, t, size=size, color=color, align=align, bold=bold)
 
@@ -352,50 +376,62 @@ def build(results: Path, out: Path):
     s = prs.slides.add_slide(blank)
     header(s, 3, "Method", "Two small changes to vanilla NeRF", dark=True)
     # left: frequency mask, three snapshots of the 10 encoding bands
-    text(s, 0.75, 2.3, 6.0, 0.5, [[("1  ", {"color": ORANGE, "bold": True}), ("Frequency mask", {"bold": True})]],
-         size=28, color=PAPER)
+    text(s, 0.75, 2.2, 6.0, 0.5, [[("1  ", {"color": ORANGE, "bold": True}), ("Frequency mask", {"bold": True}),
+                                   ("  low bands first", {"color": DIM})]], size=26, color=PAPER)
     L, bw, gx = 10, 0.15, 0.06
     for j, (frac, cap) in enumerate(((0.15, "start"), (0.5, "mid"), (1.0, "70%+"))):
         bx = 0.75 + j * 2.05
         for k in range(L):
-            a = max(0.0, min(1.0, frac * L - k))
-            hgt = 0.35 + 0.11 * k
-            yb0 = 4.55
-            box(s, bx + k * (bw + gx), yb0 - hgt, bw, hgt, ORANGE if a >= 1 else (rgb("#7A5236") if a > 0 else rgb("#3A3733")))
-        label(s, bx, 4.7, 1.9, cap, color=DIM)
-    bullets(s, 0.75, 5.35, 6.0, 1.6, ["Low frequencies first, fine detail later"], color=PAPER, size=24)
+            a_ = max(0.0, min(1.0, frac * L - k))
+            hgt = 0.3 + 0.1 * k
+            box(s, bx + k * (bw + gx), 4.25 - hgt, bw, hgt, ORANGE if a_ >= 1 else (rgb("#7A5236") if a_ > 0 else rgb("#3A3733")))
+        label(s, bx, 4.32, 1.9, cap, color=DIM)
     # right: occlusion penalty on the first samples of each ray
-    text(s, 7.1, 2.3, 5.6, 0.5, [[("2  ", {"color": ORANGE, "bold": True}), ("Occlusion penalty", {"bold": True})]],
-         size=28, color=PAPER)
-    cam = box(s, 7.1, 3.55, 0.55, 0.55, PAPER, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
+    text(s, 7.1, 2.2, 5.6, 0.5, [[("2  ", {"color": ORANGE, "bold": True}), ("Occlusion penalty", {"bold": True}),
+                                  ("  no walls", {"color": DIM})]], size=26, color=PAPER)
+    cam = box(s, 7.1, 3.15, 0.55, 0.55, PAPER, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
     cam.rotation = 90
-    line(s, 7.75, 3.83, 12.6, 3.83, rgb("#5A5650"), 1.25)
+    line(s, 7.75, 3.43, 12.6, 3.43, rgb("#5A5650"), 1.25)
     for k in range(32):
-        cx = 7.85 + k * 0.148
-        box(s, cx, 3.77, 0.12, 0.12, ORANGE if k < 10 else rgb("#5A5650"), shape=MSO_SHAPE.OVAL)
-    line(s, 7.85, 4.15, 7.85 + 9 * 0.148 + 0.12, 4.15, ORANGE, 2)
-    label(s, 7.1, 4.3, 5.6, "first 20 of 64 samples: density × 0.01", color=DIM)
-    bullets(s, 7.1, 5.35, 5.6, 1.6, ["Stops walls forming at the camera"], color=PAPER, size=24)
-    line(s, 6.75, 2.35, 6.75, 6.2, rgb("#3A3733"), 1.25)
-    text(s, 0.75, 6.4, 6.0, 0.9, [[("Ours  ", {"color": ORANGE, "bold": True}), ("method, evaluator, capture", {})]],
-         size=24, color=SAND)
-    text(s, 7.1, 6.4, 5.6, 0.9, [[("Reused  ", {"color": ORANGE, "bold": True}), ("nerfstudio, COLMAP, LPIPS", {})]],
+        box(s, 7.85 + k * 0.148, 3.37, 0.12, 0.12, ORANGE if k < 10 else rgb("#5A5650"), shape=MSO_SHAPE.OVAL)
+    line(s, 7.85, 3.75, 7.85 + 9 * 0.148 + 0.12, 3.75, ORANGE, 2)
+    label(s, 7.1, 3.92, 5.6, "first 20 of 64 samples: density × 0.01", color=DIM)
+    line(s, 6.75, 2.3, 6.75, 4.75, rgb("#3A3733"), 1.25)
+    # bottom: one training step as a flow, FreeNeRF's two insertions in orange
+    text(s, 0.75, 4.98, 8.0, 0.45, "ONE TRAINING STEP", size=24, color=DIM, spacing=2)
+    flow(s, 0.75, 5.5, 0.62, [("Ray samples", False), ("Encoding", False), ("Mask", True), ("MLP", False),
+                               ("Render", False), ("Loss + occlusion", True)], dark=True, gap=0.33)
+    text(s, 0.75, 6.55, 12.0, 0.6, [[("Ours  ", {"color": ORANGE, "bold": True}), ("method, evaluator, capture      ", {}),
+                                     ("Reused  ", {"color": ORANGE, "bold": True}), ("nerfstudio, COLMAP, LPIPS", {})]],
          size=24, color=SAND)
 
-    # ---- 5 setup ---------------------------------------------------------------------------------
+    # ---- 5 setup: the experiment pipeline as a two-row flowchart ---------------------------------
     s = prs.slides.add_slide(blank)
-    header(s, 4, "Setup", "One budget for every arm")
-    figs = [("8", "training views"), ("25", "held-out test views"), (I, "iterations, AMP"),
-            (str(len(seeds)), "seeds: " + ", ".join(map(str, seeds)))]
-    for i, (big, small) in enumerate(figs):
-        x = 0.75 + i * 3.1
-        if i:
-            line(s, x - 0.3, 2.45, x - 0.3, 4.2, SAND, 1.25)
-        text(s, x, 2.3, 2.9, 1.2, big, size=64, color=ORANGE if i == 2 else INK, font=HEAD)
-        text(s, x, 3.6, 2.8, 0.6, small, size=24, color=MUTED)
-    bullets(s, 0.75, 4.75, 12.0, 2.4, ["Data: Lego, Chair, Drums + two scenes we photographed",
-                                        "Metrics: PSNR, SSIM, LPIPS, gap recovery ρ, bootstrap 95% CI",
-                                        f"Hardware: Kaggle 2× Tesla T4, {it['s_per_iter']:.2f} s per iteration"], size=24)
+    header(s, 4, "Setup", "From photos to a confidence interval")
+    steps = [("Data", ["Lego, Chair, Drums", "+ 2 scenes we shot"]),
+             ("Poses", ["Blender cameras;", "COLMAP for photos"]),
+             ("Split", ["8 train views", "25 held-out views"]),
+             ("Train", [f"5 arms × {I} iters", "seeds " + ", ".join(map(str, seeds))]),
+             ("Render", ["unseen test views", "+ depth, opacity"]),
+             ("Score", ["PSNR/SSIM/LPIPS", "ρ + bootstrap CI"])]
+    bw_, bh_, xs, ys = 3.6, 1.55, (0.75, 4.87, 8.99), (2.3, 4.55)
+    pos = [(xs[0], ys[0]), (xs[1], ys[0]), (xs[2], ys[0]), (xs[2], ys[1]), (xs[1], ys[1]), (xs[0], ys[1])]
+    for i, ((head, body), (x, y)) in enumerate(zip(steps, pos)):
+        hot = head == "Train"
+        box(s, x, y, bw_, bh_, INK if hot else WHITE, line=ORANGE if hot else SAND, shape=MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = 0.08
+        text(s, x + 0.22, y + 0.14, bw_ - 0.3, 0.45, [[(f"{i + 1}  ", {"color": ORANGE, "bold": True}),
+                                                       (head, {"bold": True, "color": PAPER if hot else INK})]], size=24)
+        text(s, x + 0.22, y + 0.6, bw_ - 0.3, 0.9, body, size=24, color=SAND if hot else MUTED, space=0)
+    for (x1, y1), (x2, y2) in zip(pos[:-1], pos[1:]):
+        if y1 == y2 and x2 > x1:
+            arrow(s, x1 + bw_ + 0.08, y1 + bh_ / 2, x2 - 0.08, y2 + bh_ / 2)
+        elif y1 == y2:
+            arrow(s, x1 - 0.08, y1 + bh_ / 2, x2 + bw_ + 0.08, y2 + bh_ / 2)
+        else:
+            arrow(s, x1 + bw_ / 2, y1 + bh_ + 0.08, x2 + bw_ / 2, y2 - 0.08)
+    text(s, 0.75, 6.5, 12.0, 0.6, [[("Same budget for every arm.  ", {"bold": True, "color": INK}),
+                                    (f"Kaggle 2× T4, {it['s_per_iter']:.2f} s per iteration", {})]],
+         size=24, color=MUTED)
 
     # ---- 6 main table ----------------------------------------------------------------------------
     s = prs.slides.add_slide(blank)
