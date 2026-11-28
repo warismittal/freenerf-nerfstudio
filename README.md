@@ -31,7 +31,8 @@ Seeds are fixed per run (`--machine.seed`), printed as `SEED=` in the console an
   `manifests/` on first use (`scripts/make_manifests.py`) and hashes them (`manifests/HASHES.txt`); `manifests/index.json` (view
   counts per scene, all that `--tables-only` needs) is committed. The trainer's folder physically contains only training images.
 - **Self-captured scene:** about 70 phone photos of one object, poses by COLMAP via `ns-process-data`, converted with
-  `scripts/real_scene.py`. Download link for the processed scene: see *Results* (photos contain no people or personal data).
+  `scripts/real_scene.py`. The photos are not pushed here (the brief keeps data out of the repository); the processed scene is available from
+  the authors on request (it contains no people or personal data). Its COLMAP statistics are in `results/real_colmap_report.json`.
 
 ## Requirements
 `requirements.txt` (nerfstudio, PyTorch with CUDA, lpips, scikit-image, scipy, numpy, pandas, matplotlib). Exact versions used are
