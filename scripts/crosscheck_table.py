@@ -60,9 +60,38 @@ for scene, t in table.items():
                       "FreeNeRF arm stopped early, so no recovery is reported.")
         continue
     md.append(f"- {NAMES[scene]}: dense advantage {p['gap']:.2f} dB [{p['gap_ci95'][0]:.2f}, {p['gap_ci95'][1]:.2f}]; "
-              f"FreeNeRF gain {p['gain']:+.2f} dB [{p['gain_ci95'][0]:+.2f}, {p['gain_ci95'][1]:+.2f}]; "
-              f"gap recovery {p['recovery_pct']:+.1f}% [{p['recovery_pct_ci95'][0]:+.1f}, {p['recovery_pct_ci95'][1]:+.1f}].")
+              f"FreeNeRF gain {p['gain']:+.2f} dB [{p['gain_ci95'][0]:+.3f}, {p['gain_ci95'][1]:+.3f}]; "
+              f"gap recovery {p['recovery_pct']:+.1f}% [{p['recovery_pct_ci95'][0]:+.2f}, {p['recovery_pct_ci95'][1]:+.2f}].")
 (R / "tables").mkdir(exist_ok=True)
 (R / "tables" / "crosscheck_table.md").write_text("\n".join(md) + "\n")
 (R / "tables" / "crosscheck_table.json").write_text(json.dumps(table, indent=1))
 print("\n".join(md))
+
+# ---- LaTeX for the report (report/generated/implB_table.tex, implB_numbers.tex); numbers are never typed by hand
+G = ROOT / "report" / "generated"
+G.mkdir(parents=True, exist_ok=True)
+tex = [r"\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}",
+       r"\caption{Implementation B (plain PyTorch, 75k updates, 512 rays, seed 42): held-out means; $\Delta$ = FreeNeRF $-$ vanilla at 8 views with paired 95\% interval.}",
+       r"\label{tab:implB}", r"\begin{tabular}{lcccc}\toprule",
+       r"Scene & 100/64 views & 8 vanilla & 8 FreeNeRF & $\Delta$ PSNR \\ \midrule"]
+mac = []
+for scene, t in table.items():
+    a = t["arms"]; p = t["paired_psnr"]
+    d = f"{a['dense-vanilla']['psnr']:.2f}"; v = f"{a['sparse-vanilla']['psnr']:.2f}"
+    f = f"{a['sparse-regularized']['psnr']:.2f}" if "sparse-regularized" in a else "stopped"
+    dl = (f"${p['gain']:+.2f}$ {{\\scriptsize[{p['gain_ci95'][0]:+.3f}, {p['gain_ci95'][1]:+.3f}]}}" if p else "--")
+    tex.append(f"{NAMES[scene].replace('(own)', '(ours)')} & {d} & {v} & {f} & {dl} \\\\")
+    key = {"lego": "Lego", "chair": "Chair", "personal": "Cubes"}[scene]
+    mac += [rf"\newcommand{{\B{key}Dense}}{{{d}}}", rf"\newcommand{{\B{key}Van}}{{{v}}}", rf"\newcommand{{\B{key}Free}}{{{f}}}",
+            rf"\newcommand{{\B{key}Gap}}{{{a['dense-vanilla']['psnr'] - a['sparse-vanilla']['psnr']:.2f}}}"]
+    if a["sparse-vanilla"].get("train_psnr"):
+        mac.append(rf"\newcommand{{\B{key}VanTrain}}{{{a['sparse-vanilla']['train_psnr']:.2f}}}")
+    if "sparse-regularized" in a and a["sparse-regularized"].get("train_psnr"):
+        mac.append(rf"\newcommand{{\B{key}FreeTrain}}{{{a['sparse-regularized']['train_psnr']:.2f}}}")
+    if p:
+        mac += [rf"\newcommand{{\B{key}Gain}}{{{p['gain']:+.2f}}}",
+                rf"\newcommand{{\B{key}Rec}}{{{p['recovery_pct']:+.1f}\%}}",
+                rf"\newcommand{{\B{key}RecCI}}{{[{p['recovery_pct_ci95'][0]:+.2f}, {p['recovery_pct_ci95'][1]:+.2f}]\%}}"]
+tex += [r"\bottomrule\end{tabular}\end{table}"]
+(G / "implB_table.tex").write_text("\n".join(tex) + "\n")
+(G / "implB_numbers.tex").write_text("\n".join(mac) + "\n")

@@ -14,6 +14,6 @@ Implementation B (plain PyTorch `crosscheck_pytorch/recovery`): 75,000 updates x
 
 Paired bootstrap over held-out views (10,000 resamples, seed 42), conditional on one trained model per arm:
 
-- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.51, -0.00]; gap recovery -6.6% [-15.6, -0.0].
+- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.511, -0.002]; gap recovery -6.6% [-15.65, -0.04].
 - Chair: dense advantage 6.78 dB; FreeNeRF arm stopped early, so no recovery is reported.
-- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.20, +0.42]; gap recovery +2.4% [-6.2, +13.1].
+- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.200, +0.419]; gap recovery +2.4% [-6.16, +13.14].

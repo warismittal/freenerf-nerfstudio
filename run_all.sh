@@ -61,6 +61,7 @@ tables() {
   "$PY" -m evalkit.aggregate --results "$RESULTS" --manifests "$MANIFESTS"
   say "Implementation B (plain PyTorch): rebuild its table from committed run files"
   "$PY" scripts/crosscheck_table.py > /dev/null
+  "$PY" scripts/make_implb_figure.py > /dev/null 2>&1 || echo "   (report figure skipped: needs matplotlib + pillow)"
   say "Controls C1-C9"
   "$PY" scripts/run_controls.py --results "$RESULTS" --manifests "$MANIFESTS" || true
   echo

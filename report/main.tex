@@ -8,12 +8,13 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parskip}{0pt}
 \graphicspath{{../results/figures/}{figures/}}
 \IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
+\IfFileExists{generated/implB_numbers.tex}{\input{generated/implB_numbers.tex}}{}
 
 % Fallbacks so the report compiles before every run exists; generated/numbers.tex overrides them.
 \newcommand{\pend}{\textcolor{red}{[pending]}}
@@ -33,7 +34,7 @@
 \newcommand{\etal}{et~al.}
 
 \title{\Large\bfseries How Much of the Sparse-View Gap Does FreeNeRF Recover?\\
-\large A Controlled Re-implementation in nerfstudio at 8 Input Views}
+\large Two Independent Re-implementations (nerfstudio and plain PyTorch) at 8 Input Views}
 \author{Waris (1024170155) \and Tanishq (1024170156)\\
 UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 {\small Code: \url{https://github.com/warismittal/freenerf-nerfstudio}}}
@@ -53,18 +54,18 @@ UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 
 {\small
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}
-\bibitem{mildenhall2020nerf} B.~Mildenhall, P.~P. Srinivasan, M.~Tancik, J.~T. Barron, R.~Ramamoorthi, R.~Ng. NeRF: Representing scenes as neural radiance fields for view synthesis. In \emph{ECCV}, 2020.
-\bibitem{yang2023freenerf} J.~Yang, M.~Pavone, Y.~Wang. FreeNeRF: Improving few-shot neural rendering with free frequency regularization. In \emph{CVPR}, 2023.
-\bibitem{niemeyer2022regnerf} M.~Niemeyer, J.~T. Barron, B.~Mildenhall, M.~S.~M. Sajjadi, A.~Geiger, N.~Radwan. RegNeRF: Regularizing neural radiance fields for view synthesis from sparse inputs. In \emph{CVPR}, 2022.
-\bibitem{jain2021dietnerf} A.~Jain, M.~Tancik, P.~Abbeel. Putting NeRF on a diet: Semantically consistent few-shot view synthesis. In \emph{ICCV}, 2021.
-\bibitem{deng2022dsnerf} K.~Deng, A.~Liu, J.-Y. Zhu, D.~Ramanan. Depth-supervised NeRF: Fewer views and faster training for free. In \emph{CVPR}, 2022.
-\bibitem{yu2021pixelnerf} A.~Yu, V.~Ye, M.~Tancik, A.~Kanazawa. pixelNeRF: Neural radiance fields from one or few images. In \emph{CVPR}, 2021.
-\bibitem{wynn2023diffusionerf} J.~Wynn, D.~Turmukhambetov. DiffusioNeRF: Regularizing neural radiance fields with denoising diffusion models. In \emph{CVPR}, 2023.
-\bibitem{tancik2020fourier} M.~Tancik \etal. Fourier features let networks learn high frequency functions in low dimensional domains. In \emph{NeurIPS}, 2020.
-\bibitem{lin2021barf} C.-H. Lin, W.-C. Ma, A.~Torralba, S.~Lucey. BARF: Bundle-adjusting neural radiance fields. In \emph{ICCV}, 2021.
-\bibitem{zhu2024fsgs} Z.~Zhu, Z.~Fan, Y.~Jiang, Z.~Wang. FSGS: Real-time few-shot view synthesis using Gaussian splatting. In \emph{ECCV}, 2024.
-\bibitem{tancik2023nerfstudio} M.~Tancik \etal. Nerfstudio: A modular framework for neural radiance field development. In \emph{SIGGRAPH Conference Proceedings}, 2023.
-\bibitem{zhang2018lpips} R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, O.~Wang. The unreasonable effectiveness of deep features as a perceptual metric. In \emph{CVPR}, 2018.
-\bibitem{wang2004ssim} Z.~Wang, A.~C. Bovik, H.~R. Sheikh, E.~P. Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE TIP}, 13(4):600--612, 2004.
+\bibitem{mildenhall2020nerf} B.~Mildenhall, P.~P. Srinivasan, M.~Tancik, J.~T. Barron, R.~Ramamoorthi, R.~Ng. NeRF: Representing scenes as neural radiance fields for view synthesis. In \emph{ECCV}, 2020. \href{https://arxiv.org/abs/2003.08934}{arXiv:2003.08934}
+\bibitem{yang2023freenerf} J.~Yang, M.~Pavone, Y.~Wang. FreeNeRF: Improving few-shot neural rendering with free frequency regularization. In \emph{CVPR}, 2023. \href{https://arxiv.org/abs/2303.07418}{arXiv:2303.07418}
+\bibitem{niemeyer2022regnerf} M.~Niemeyer, J.~T. Barron, B.~Mildenhall, M.~S.~M. Sajjadi, A.~Geiger, N.~Radwan. RegNeRF: Regularizing neural radiance fields for view synthesis from sparse inputs. In \emph{CVPR}, 2022. \href{https://arxiv.org/abs/2112.00724}{arXiv:2112.00724}
+\bibitem{jain2021dietnerf} A.~Jain, M.~Tancik, P.~Abbeel. Putting NeRF on a diet: Semantically consistent few-shot view synthesis. In \emph{ICCV}, 2021. \href{https://arxiv.org/abs/2104.00677}{arXiv:2104.00677}
+\bibitem{deng2022dsnerf} K.~Deng, A.~Liu, J.-Y. Zhu, D.~Ramanan. Depth-supervised NeRF: Fewer views and faster training for free. In \emph{CVPR}, 2022. \href{https://arxiv.org/abs/2107.02791}{arXiv:2107.02791}
+\bibitem{yu2021pixelnerf} A.~Yu, V.~Ye, M.~Tancik, A.~Kanazawa. pixelNeRF: Neural radiance fields from one or few images. In \emph{CVPR}, 2021. \href{https://arxiv.org/abs/2012.02190}{arXiv:2012.02190}
+\bibitem{wynn2023diffusionerf} J.~Wynn, D.~Turmukhambetov. DiffusioNeRF: Regularizing neural radiance fields with denoising diffusion models. In \emph{CVPR}, 2023. \href{https://arxiv.org/abs/2302.12231}{arXiv:2302.12231}
+\bibitem{tancik2020fourier} M.~Tancik \etal. Fourier features let networks learn high frequency functions in low dimensional domains. In \emph{NeurIPS}, 2020. \href{https://arxiv.org/abs/2006.10739}{arXiv:2006.10739}
+\bibitem{lin2021barf} C.-H. Lin, W.-C. Ma, A.~Torralba, S.~Lucey. BARF: Bundle-adjusting neural radiance fields. In \emph{ICCV}, 2021. \href{https://arxiv.org/abs/2104.06405}{arXiv:2104.06405}
+\bibitem{zhu2024fsgs} Z.~Zhu, Z.~Fan, Y.~Jiang, Z.~Wang. FSGS: Real-time few-shot view synthesis using Gaussian splatting. In \emph{ECCV}, 2024. \href{https://arxiv.org/abs/2312.00451}{arXiv:2312.00451}
+\bibitem{tancik2023nerfstudio} M.~Tancik \etal. Nerfstudio: A modular framework for neural radiance field development. In \emph{SIGGRAPH Conference Proceedings}, 2023. \href{https://arxiv.org/abs/2302.04264}{arXiv:2302.04264}
+\bibitem{zhang2018lpips} R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, O.~Wang. The unreasonable effectiveness of deep features as a perceptual metric. In \emph{CVPR}, 2018. \href{https://arxiv.org/abs/1801.03924}{arXiv:1801.03924}
+\bibitem{wang2004ssim} Z.~Wang, A.~C. Bovik, H.~R. Sheikh, E.~P. Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE TIP}, 13(4):600--612, 2004. \href{https://doi.org/10.1109/TIP.2003.819861}{doi:10.1109/TIP.2003.819861}
 \end{thebibliography}}
 \end{document}
