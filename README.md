@@ -1,9 +1,17 @@
 # Sparse-View NeRF with FreeNeRF
 
 **How much of the 100-to-8-view quality gap does a frequency prior recover?**
-UCS532 Computer Vision, Open Challenge, Topic 16 · Thapar Institute of Engineering and Technology (Deemed to be University), Patiala
 
-**Waris** (1024170155) and **Tanishq** (1024170156) · Supervisor: **Dr. Shailendra Tiwari**
+UCS532 Computer Vision · Open Challenge, Topic 16 · Thapar Institute of Engineering and Technology (Deemed to be University), Patiala
+
+## Authors
+
+| Author | Roll number | Main responsibility |
+|---|---|---|
+| **Waris** | 1024170155 | problem framing and proposal, design of the nerfstudio implementation (Implementation A), Kaggle experiments, COLMAP registration, analysis |
+| **Tanishq** | 1024170156 | independent plain-PyTorch NeRF (Implementation B): trainer, Kaggle stage notebooks, evaluation, videos, tests |
+
+Supervisor: **Dr. Shailendra Tiwari**. Both authors contributed equally (details and AI declaration at the end).
 
 ![One held-out Lego view: ground truth, vanilla NeRF and FreeNeRF at 4 and 8 input views](report/figures/teaser.png)
 
@@ -29,6 +37,65 @@ independent implementations, an ablation, a view sweep and two scenes we photogr
 PSNR on held-out test views (higher is better). **A** = nerfstudio implementation, **B** = plain-PyTorch implementation.
 The pre-declared primary hypothesis (H2: ρ ≥ 0.30 with better LPIPS on Lego and Chair) is **refuted** in both
 implementations; the frequency mask, not the occlusion penalty, carries the gain. Full discussion: report, Sections 4–7.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    subgraph DATA["1 · Data"]
+        D1["NeRF-synthetic<br/>Lego, Chair, Drums"]
+        D2["Our phone photos<br/>desk, cubes"] --> D3["COLMAP<br/>camera poses"]
+    end
+    subgraph SPLIT["2 · Splits"]
+        S1["8 training views<br/>(DietNeRF indices)"]
+        S2["25 held-out test views"]
+    end
+    subgraph TRAIN["3 · Training, same budget for every arm"]
+        T1["Vanilla NeRF"]
+        T2["FreeNeRF<br/>frequency mask + occlusion penalty"]
+        T3["Ablation: mask only, occlusion only,<br/>RegNeRF smoothness"]
+    end
+    subgraph EVAL["4 · Evaluation"]
+        E1["Render test views<br/>+ depth"]
+        E2["PSNR, SSIM, LPIPS"]
+        E3["Gap recovered ρ<br/>paired bootstrap 95% CI"]
+    end
+    D1 --> SPLIT
+    D3 --> SPLIT
+    SPLIT --> TRAIN --> E1 --> E2 --> E3
+    E3 --> R["results/tables · report · slides"]
+```
+
+**Inside one training step** (both implementations):
+
+```mermaid
+flowchart LR
+    A["Batch of rays<br/>from 8 photos"] --> B["Positional encoding<br/>γ(x), 10 bands"]
+    B --> C["Frequency mask α_k(t)<br/>low bands first"]
+    C --> M["MLP 8×256<br/>→ density σ, colour c"]
+    M --> V["Volume rendering<br/>64 coarse + 128 fine samples"]
+    V --> L["Loss = photometric error<br/>+ 0.01 × occlusion (first 20 samples)"]
+    L -->|"Adam update"| B
+    style C fill:#FFF4EC,stroke:#C8642D
+    style L fill:#FFF4EC,stroke:#C8642D
+```
+
+Orange = the two FreeNeRF additions; everything else is vanilla NeRF.
+
+**Step by step**
+
+| Step | What happens | Code | Output |
+|---|---|---|---|
+| 1. Get data | download NeRF-synthetic, downscale to 400 × 400 | `scripts/get_data.sh`, `scripts/downscale_blender.py` | `data/blender400/` (not committed) |
+| 2. Pose our photos | COLMAP structure-from-motion, convert to Blender format | `scripts/colmap_scene.py`, `scripts/real_scene.py` | `data/blender400/real/` |
+| 3. Fix the splits | 8 training views, 4-view subset, 25 test views, hashed | `scripts/make_manifests.py` | `manifests/` |
+| 4. Fix the budget | measure seconds per iteration on the GPU → 7,000 iterations | `scripts/choose_iters.py` | `results/iters.json` |
+| 5. Train | five arms (A–E), seeds 0–2, finished runs skipped | `scripts/run_all.py` → `scripts/run_arm.py` | `outputs/` (checkpoints, not committed) |
+| 6. Evaluate | render test views, PSNR/SSIM/LPIPS, failure diagnostics | `evalkit/run_eval.py` | `results/runs/*.json`, `results/logs/` |
+| 7. Aggregate | main table, ρ with bootstrap intervals, hypotheses | `evalkit/aggregate.py` | `results/tables/`, `results/hypotheses.json` |
+| 8. Report | numbers, tables and figures for the paper and slides | `scripts/make_report_assets.py`, `scripts/make_*` | `report/generated/`, `report/figures/` |
+
+`bash run_all.sh` runs steps 1–8; `bash run_all.sh --tables-only` runs steps 7–8 from the committed results.
 
 ## Quick start
 
