@@ -1,9 +1,9 @@
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}
 \caption{Implementation B (plain PyTorch, 75k updates, 512 rays, seed 42): held-out means; $\Delta$ = FreeNeRF $-$ vanilla at 8 views with paired 95\% interval.}
 \label{tab:implB}
-\begin{tabular}{lcccc}\toprule
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcccc}\toprule
 Scene & 100/64 views & 8 vanilla & 8 FreeNeRF & $\Delta$ PSNR \\ \midrule
 Lego & 29.65 & 25.62 & 25.35 & $-0.26$ {\scriptsize[-0.511, -0.002]} \\
 Chair & 31.71 & 24.93 & stopped & -- \\
 Cubes (ours) & 20.05 & 16.43 & 16.52 & $+0.09$ {\scriptsize[-0.200, +0.419]} \\
-\bottomrule\end{tabular}\end{table}
+\bottomrule\end{tabular}}\end{table}

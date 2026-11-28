@@ -14,7 +14,7 @@
 \setlength{\parskip}{0pt}
 \graphicspath{{../results/figures/}{figures/}}
 \IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
-\IfFileExists{generated/implB_numbers.tex}{\input{generated/implB_numbers.tex}}{}
+\IfFileExists{generated/pytorch_nerf_numbers.tex}{\input{generated/pytorch_nerf_numbers.tex}}{}
 
 % Fallbacks so the report compiles before every run exists; generated/numbers.tex overrides them.
 \newcommand{\pend}{\textcolor{red}{[pending]}}
@@ -27,7 +27,6 @@
 \providecommand{\MainSeeds}{\pend}\providecommand{\NumCells}{\pend}
 \providecommand{\RealSentence}{\pend}\providecommand{\AblationSentence}{\pend}
 % Facts only the team can confirm:
-\providecommand{\CrossLegoText}{Its per-run logs and scores are in \texttt{results/crosscheck\_pytorch/} and \texttt{results/tables/crosscheck\_table.md}; they use a different budget and trainer, so they are not mixed into Table~\ref{tab:main}.}
 \providecommand{\RealAOmega}{\pend}\providecommand{\RealDOmega}{\pend}
 \providecommand{\GateTwoText}{Gate 2 (Week-6 checkpoint) asked for the repository link and a first results table; both are in the public repository.}
 \newcommand{\Lc}{\mathcal{L}}
@@ -36,6 +35,7 @@
 \title{\Large\bfseries How Much of the Sparse-View Gap Does FreeNeRF Recover?\\
 \large Two Independent Re-implementations (nerfstudio and plain PyTorch) at 8 Input Views}
 \author{Waris (1024170155) \and Tanishq (1024170156)\\
+Thapar Institute of Engineering and Technology (Deemed to be University), Patiala 147004\\
 UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 {\small Code: \url{https://github.com/warismittal/freenerf-nerfstudio}}}
 \date{}
