@@ -146,7 +146,7 @@ s = base()
 hexes(s, "tr")
 title(s, "THE PROBLEM", y=0.55)
 bullets(s, 0.75, 1.65, 6.0, 4.2, [
-    "NeRF learns a 3D scene from posed photos",
+    [("NeRF ", {}), ("(Mildenhall et al., ECCV 2020)", {"color": GREY}), (" learns a 3D scene from posed photos", {})],
     "100 views: sharp images from new viewpoints",
     "8 views: fits the 8 photos, fails in between",
     [("Topic 16: ", {"bold": True, "color": TEAL_D}), ("how much of that gap can one prior recover?", {})]])
@@ -186,8 +186,8 @@ bullets(s, 0.9, 5.85, 11.6, 1.4, [
 s = base()
 hexes(s, "tr")
 title(s, "METHOD", y=0.55)
-text(s, 0.75, 1.35, 5.0, 1.0, "Two small changes to vanilla NeRF", color=GREY)
-pic(s, "h_lego_f4.png", 0.65, 2.45, w=4.4)
+text(s, 0.75, 1.35, 5.0, 1.0, "FreeNeRF (Yang et al., CVPR 2023): two small changes to vanilla NeRF", color=GREY)
+pic(s, "h_lego_f4.png", 0.65, 2.7, w=4.2)
 shape(s, MSO_SHAPE.HEXAGON, 4.3, 5.4, 1.2, 1.04, line=TEAL_L, lw=2.5)
 for k, (head, items) in enumerate([
         ("1   Frequency mask", ["Low frequencies first, all bands open by 70% (A) / 50% (B) of training"]),
@@ -249,7 +249,7 @@ text(s, 9.6, 2.2, 2.9, 3.95, [[("4 views", {"bold": True})], [("9.69 → 18.90",
 s = base()
 hexes(s, "tl")
 title(s, "ABLATION", x=4.0, w=8.6, align=PP_ALIGN.RIGHT)
-text(s, 4.0, 1.3, 8.6, 0.6, "Lego, 8 views, Implementation A: which term does the work?", color=GREY, align=PP_ALIGN.RIGHT)
+text(s, 4.0, 1.3, 8.6, 0.6, "Lego, 8 views (A): which term does the work?", color=GREY, align=PP_ALIGN.RIGHT)
 cd = CategoryChartData(); cd.categories = ["Vanilla", "Mask", "Occl.", "Both", "RegNeRF"]
 cd.add_series("PSNR (dB)", (22.53, 23.16, 22.72, 23.02, 20.56))
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(2.0), Inches(7.0), Inches(4.9), cd)
@@ -265,7 +265,7 @@ bullets(s, 7.9, 2.3, 4.8, 4.5, [
     [("Mask only ", {"bold": True, "color": TEAL_D}), ("+0.63 dB", {})],
     [("Occlusion only ", {"bold": True, "color": TEAL_D}), ("+0.19 dB", {})],
     [("Both ", {"bold": True, "color": TEAL_D}), ("+0.49 dB", {})],
-    [("RegNeRF ", {"bold": True, "color": TEAL_D}), ("−1.97 dB, 1.4× time", {})],
+    [("RegNeRF ", {"bold": True, "color": TEAL_D}), ("(Niemeyer et al., CVPR 2022) ", {"color": GREY}), ("−1.97 dB, 1.4× time", {})],
     "The frequency mask carries the gain"], space=14)
 
 # ================================================================== 8  FAILURE CASES

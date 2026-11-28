@@ -12,6 +12,7 @@
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parskip}{0pt}
+\raggedbottom
 \graphicspath{{../results/figures/}{figures/}}
 \IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
 \IfFileExists{generated/pytorch_nerf_numbers.tex}{\input{generated/pytorch_nerf_numbers.tex}}{}
@@ -45,14 +46,14 @@ UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 \maketitle
 \begin{center}\vspace{-1.2em}
 \includegraphics[width=\linewidth]{teaser}
-\captionof{figure}{One held-out Lego view (test view 12). With 4 input photos vanilla NeRF collapses into haze while FreeNeRF keeps the bulldozer; with 8 photos both find the shape. Numbers are PSNR on this view; means over all 25 test views are in Table~\ref{tab:main} and Table~\ref{tab:views}.}\label{fig:teaser}
+\captionof{figure}{One held-out Lego view (test view 12). With 4 input photos vanilla NeRF collapses into haze while FreeNeRF keeps the bulldozer; with 8 photos both find the shape. Numbers are PSNR on this view; means over all 25 test views are in Table~\ref{tab:main} and Fig.~\ref{fig:results}a.}\label{fig:teaser}
 \vspace{0.6em}
 \end{center}}]
 
 \input{sections/abstract}
 \input{sections/body}
 
-{\small
+{\footnotesize
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}
 \bibitem{mildenhall2020nerf} B.~Mildenhall, P.~P. Srinivasan, M.~Tancik, J.~T. Barron, R.~Ramamoorthi, R.~Ng. NeRF: Representing scenes as neural radiance fields for view synthesis. In \emph{ECCV}, 2020. \href{https://arxiv.org/abs/2003.08934}{arXiv:2003.08934}
 \bibitem{yang2023freenerf} J.~Yang, M.~Pavone, Y.~Wang. FreeNeRF: Improving few-shot neural rendering with free frequency regularization. In \emph{CVPR}, 2023. \href{https://arxiv.org/abs/2303.07418}{arXiv:2303.07418}
@@ -67,6 +68,10 @@ UCS532 Computer Vision, Topic 16 --- Supervisor: Dr.\ Shailendra Tiwari\\
 \bibitem{tancik2023nerfstudio} M.~Tancik \etal. Nerfstudio: A modular framework for neural radiance field development. In \emph{SIGGRAPH Conference Proceedings}, 2023. \href{https://arxiv.org/abs/2302.04264}{arXiv:2302.04264}
 \bibitem{zhang2018lpips} R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, O.~Wang. The unreasonable effectiveness of deep features as a perceptual metric. In \emph{CVPR}, 2018. \href{https://arxiv.org/abs/1801.03924}{arXiv:1801.03924}
 \bibitem{wang2004ssim} Z.~Wang, A.~C. Bovik, H.~R. Sheikh, E.~P. Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE TIP}, 13(4):600--612, 2004. \href{https://doi.org/10.1109/TIP.2003.819861}{doi:10.1109/TIP.2003.819861}
+\bibitem{barron2021mipnerf} J.~T. Barron, B.~Mildenhall, M.~Tancik, P.~Hedman, R.~Martin-Brualla, P.~P. Srinivasan. Mip-NeRF: A multiscale representation for anti-aliasing neural radiance fields. In \emph{ICCV}, 2021. \href{https://arxiv.org/abs/2103.13415}{arXiv:2103.13415}
+\bibitem{schoenberger2016sfm} J.~L. Sch\"onberger, J.-M. Frahm. Structure-from-motion revisited. In \emph{CVPR}, 2016. \href{https://openaccess.thecvf.com/content_cvpr_2016/html/Schonberger_Structure-From-Motion_Revisited_CVPR_2016_paper.html}{CVF open access}
+\bibitem{kingma2015adam} D.~P. Kingma, J.~Ba. Adam: A method for stochastic optimization. In \emph{ICLR}, 2015. \href{https://arxiv.org/abs/1412.6980}{arXiv:1412.6980}
+\bibitem{efron1993bootstrap} B.~Efron, R.~J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall/CRC, 1993. \href{https://doi.org/10.1201/9780429246593}{doi:10.1201/9780429246593}
 \end{thebibliography}}
 
 \input{sections/contribution}

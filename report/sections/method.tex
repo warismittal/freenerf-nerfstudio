@@ -1,9 +1,9 @@
 \section{Method}
 \begin{figure*}[t]\centering
-\includegraphics[width=0.92\linewidth]{method_overview.png}
+\includegraphics[width=0.78\linewidth]{method_overview.png}
 \caption{One training step and the two implementations. Orange: the two FreeNeRF additions to vanilla NeRF (frequency mask on the positional encoding; occlusion penalty on the first 20 samples of every ray). Both implementations share the split, test views, sample counts and metrics.}
 \label{fig:method}\end{figure*}
-\textbf{Base model (reused).} nerfstudio \texttt{vanilla-nerf} \cite{tancik2023nerfstudio}: 8-layer, 256-wide MLP, 10 position and 4 direction frequency bands, 64 coarse + 128 fine samples, white background, Blender data parser, Adam with learning rate $5\cdot10^{-4}$ decayed exponentially to $5\cdot10^{-5}$, 4096 rays per batch. We reuse its ray sampler, renderer, field and data loaders unchanged.
+\textbf{Base model (reused).} nerfstudio \texttt{vanilla-nerf} \cite{tancik2023nerfstudio}: 8-layer, 256-wide MLP, 10 position and 4 direction frequency bands, 64 coarse + 128 fine samples, white background, Blender data parser, Adam \cite{kingma2015adam} with learning rate $5\cdot10^{-4}$ decayed exponentially to $5\cdot10^{-5}$, 4096 rays per batch. We reuse its ray sampler, renderer, field and data loaders unchanged.
 
 \textbf{Frequency regularisation (implemented).} nerfstudio's encoding uses $L$ log-spaced frequencies $f_k$ ($L=10$, $f_k\in[2^0,2^8]$ for positions; $L=4$ for directions) and outputs $[\sin(2\pi f_k x)]_{k,d}\,\|\,[\cos(2\pi f_k x)]_{k,d}\,\|\,x$. Our \texttt{MaskedNeRFEncoding} multiplies band $k$ of both blocks by FreeNeRF's visibility weight (paper Eq.~6),
 \begin{equation}

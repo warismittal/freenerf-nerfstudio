@@ -1,7 +1,7 @@
 \section{Failure analysis}
 \begin{figure*}[t]\centering
-\includegraphics[height=5.2cm]{R5_qualitative_lego.png}\hfill
-\includegraphics[height=5.2cm]{R5_qualitative_real.png}
+\includegraphics[height=4.3cm]{R5_qualitative_lego.png}\hfill
+\includegraphics[height=4.3cm]{R5_qualitative_real.png}
 \caption{Held-out view at 8 input views. Left, Lego: ground truth, vanilla (A), FreeNeRF (D), mask only (B), occlusion only (C); rows are RGB, expected depth and opacity. Vanilla and occlusion-only leave floaters in the depth map; both arms with the frequency mask remove them. Right, our cubes scene: ground truth, vanilla, FreeNeRF. Vanilla collapses to an opaque wall at the camera (blurred RGB, zero depth, full opacity); FreeNeRF removes the wall but the remaining geometry is still wrong.}
 \label{fig:qual}\end{figure*}
 
@@ -11,6 +11,6 @@
 \textbf{Our own scenes.} Neither capture met the 95\% registration threshold we had set (desk \DeskRegistered, cubes \RealRegistered): a glossy laptop screen and mirror-finish cube faces give SIFT few reliable matches. Both violate NeRF-synthetic's assumptions (unbounded clutter, reflections, auto-exposure), so only the paired vanilla-versus-FreeNeRF difference is meaningful. In both, vanilla builds a \emph{near-camera wall}: \DeskAOmega{} (desk) and \RealAOmega{} (cubes) of the rendering weight sits in the first 20 samples, visible as an all-opaque, depth-zero render (Fig.~\ref{fig:qual}, right). FreeNeRF removes the wall in both (\DeskDOmega{} and \RealDOmega). On the desk this turns into $\rho=\DeskRho$ of the PSNR gap and \DeskLpipsRec{} of the LPIPS gap; on the cubes it does not: the field behind the wall is still a smeared, wrong-depth surface (12.06\,dB), because 8 top-down views of a flat, low-texture table constrain depth poorly. The regulariser fixes \emph{where} density goes near the camera, not whether the remaining geometry is right.
 \textbf{What the second implementation shows.} Figure~\ref{fig:implB} gives the first held-out view of Implementation B (not chosen by score). The 8-view Lego models keep the shape but lose thin parts of the arm, and the vanilla depth map has floaters above the bucket that the FreeNeRF depth map does not; on Chair the 8-view model leaves a cloud of near-camera density around the object that the dense model does not have. These are the failure signatures of Section~5 in a code base that shares no code with nerfstudio. Per-view scores, comparison files and orbit videos are in \texttt{pytorch\_nerf/results/recovery/}.
 \begin{figure}[t]\centering
-\includegraphics[width=\linewidth]{pytorch_nerf_heldout.png}
+\includegraphics[width=0.86\linewidth]{pytorch_nerf_heldout.png}
 \caption{Implementation B, first held-out view (index 0) of Lego and Chair; per-view PSNR in each panel, means in Table~\ref{tab:implB}. Row 2 and the last Chair panel are expected depth (dark = near). The Chair FreeNeRF arm stopped early.}
 \label{fig:implB}\end{figure}

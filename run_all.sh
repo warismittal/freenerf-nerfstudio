@@ -68,6 +68,7 @@ rebuild_tables() {                        # everything below reads only committe
   "$PY" scripts/make_report_assets.py --results "$RESULTS" --out report/generated > /dev/null
   "$PY" scripts/make_pytorch_nerf_figure.py > /dev/null
   "$PY" scripts/make_method_figure.py > /dev/null
+  "$PY" scripts/make_results_chart.py > /dev/null
   echo
   echo "Main table (report Table 1):   $RESULTS/tables/main_table.md"
   cat "$RESULTS/tables/main_table.md"
