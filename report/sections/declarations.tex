@@ -1,7 +1,7 @@
 \section{Limitations}
 \textbf{Compute.} Every arm was trained for \Iters{} iterations, chosen by the budget rule on a free Kaggle T4 (\SPerIter\,s per iteration, \AmpText). The FreeNeRF paper trains far longer on a different base (mip-NeRF in JAX); absolute PSNR values are therefore lower than published ones and our 100-view reference is not converged. $\rho$ is defined against a reference trained with the same budget, which makes it a fair within-study ratio but not a comparison with published dense-view numbers.
 \textbf{Statistics.} The main comparison uses 3 seeds and 25 test views per scene; the ablation and the view sweep use one seed, so their differences are reported without seed intervals and should be read as indicative.
-\textbf{Scope.} Two synthetic objects with white backgrounds; one regulariser and one comparator; default hyper-parameters from the paper, not tuned for nerfstudio.
+\textbf{Scope.} Three synthetic objects with white backgrounds, of which only Lego trained (Chair and Drums collapsed in every arm), plus two self-captured scenes; one regulariser and one comparator; default hyper-parameters from the paper, not tuned for nerfstudio.
 
 \section{Contribution statement and AI declaration}
 \textbf{Contributions.} \emph{Waris (1024170155) and Tanishq (1024170156)} contributed equally. Together they framed the problem and wrote the proposal, drew the module-by-module mapping and the explanation flowcharts the implementation follows, chose the regulariser and the protocol, captured both real scenes, wrote and debugged the independent plain-PyTorch implementation (Fig.~\ref{fig:crosscheck}) with its command-line workflow and demo, analysed the runs and drafted the report and slides. They take responsibility for every claim made here.
