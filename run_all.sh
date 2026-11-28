@@ -27,7 +27,8 @@
 #  TRAINING SETTINGS (Implementation A, nerfstudio) - the defaults are the ones used for the report
 #    ITERS=7000  RAYS=4096  AMP=1 (mixed precision)  DEVICE=cuda  PLAN=submission
 #    ONLY=E1,E2a   run only some experiments (list them with: python scripts/run_all.py --list)
-#  Seeds are part of every run id (lego_A_n8_s0 -> seed 0), passed to nerfstudio, and printed as SEED= in results/logs/.
+#  Seeds are part of every run id (lego_A_n8_s0 -> seed 0), passed to nerfstudio, printed as SEED= on the console and
+#  recorded in the first line of every log in results/logs/ ("seed": 0).
 #
 #  Implementation B (plain PyTorch, pytorch_nerf/) was trained stage by stage on Kaggle with the notebooks in
 #  pytorch_nerf/recovery/ (seed 42, 75,000 updates x 512 rays; commands in pytorch_nerf/recovery/OPERATIONS.md).
@@ -80,7 +81,7 @@ rebuild_tables() {                        # everything below reads only committe
 # ------------------------------------------------------------------------------------------------------------ modes
 case "$MODE" in
   -h|--help)
-    sed -n '2,36p' "$0" ;;
+    awk 'NR > 1 && /^#/ { print; next } NR > 1 { exit }' "$0" ;;   # print the comment header above
 
   --setup-light)
     require_python

@@ -262,7 +262,7 @@ A′, the 16-view point and the reproduction check E1 were not completed within 
 | Runs | 22 (19 in `results/runs/` + 3 desk runs) | 8 scored runs |
 | Total GPU time | ≈ 20 GPU-hours | ≈ 30 GPU-hours |
 | Seeds | 0, 1, 2 for Lego vanilla and FreeNeRF; 0 elsewhere | 42 |
-| Where the seed is printed | `SEED=` line of every log in `results/logs/` | `run.json` and `training.log` in `results/pytorch_nerf/runs/` |
+| Where the seed is recorded | first line of every log in `results/logs/` (`"seed": 0`), and `SEED=` on the console while training | `run.json` and `training.log` in `results/pytorch_nerf/runs/` |
 
 ## Repository layout
 
