@@ -27,8 +27,9 @@ Seeds are fixed per run (`--machine.seed`), printed as `SEED=` in the console an
 - **Subset used:** scenes Lego and Chair (reported), Drums (Gate-2 development check); images downscaled to 400x400 (area filter);
   **8 training views** `[26, 86, 2, 55, 75, 93, 16, 73]` and **25 test views** (every 8th of 200), the DietNeRF protocol used by
   FreeNeRF. The 8 indices are DietNeRF's `np.random.seed(0); np.random.choice(100, 8, replace=False)`, verified against
-  `ajayjain/DietNeRF/dietnerf/run_nerf.py`. Dense reference: all 100 training views. Splits are fixed in `manifests/` and hashed
-  (`manifests/HASHES.txt`); the trainer's folder physically contains only training images.
+  `ajayjain/DietNeRF/dietnerf/run_nerf.py`. Dense reference: all 100 training views. Splits are deterministic functions of the dataset: `run_all.sh` writes the per-split manifests to
+  `manifests/` on first use (`scripts/make_manifests.py`) and hashes them (`manifests/HASHES.txt`); `manifests/index.json` (view
+  counts per scene, all that `--tables-only` needs) is committed. The trainer's folder physically contains only training images.
 - **Self-captured scene:** about 70 phone photos of one object, poses by COLMAP via `ns-process-data`, converted with
   `scripts/real_scene.py`. Download link for the processed scene: see *Results* (photos contain no people or personal data).
 

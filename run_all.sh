@@ -14,6 +14,8 @@ PLAN=${PLAN:-submission}
 
 if [ "${1:-}" != "--tables-only" ]; then
   [ -f data/blender400/lego/transforms_train.json ] || bash scripts/get_data.sh
+  # split manifests are deterministic functions of the dataset: write them on first use, then verify them
+  [ -f manifests/lego_n8.json ] || python scripts/make_manifests.py --data-root data/blender400
   python scripts/make_manifests.py --check
   if [ -f data/blender400/real/transforms_train.json ] || ! grep -q '"real"' manifests/index.json; then :; fi
   python scripts/run_all.py --plan "$PLAN" --iters "$ITERS" --device "$DEVICE" --rays "${RAYS:-4096}" ${AMP:+--amp} ${ONLY:+--only "$ONLY"}
