@@ -241,7 +241,7 @@ for i, r in enumerate(rows):
         f.bold = i == 0 or (j == 3 and i == 6); f.color.rgb = WHITE if i == 0 else (TEAL_D if (j == 3 and i == 6) else INK)
 tblpr = tbl._tbl.tblPr; tblpr.set("bandRow", "0"); tblpr.set("firstRow", "0")
 panel = shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 9.45, 2.05, 3.2, 4.2, grad=(TEAL_L, TEAL_D, 90)); panel.adjustments[0] = 0.08
-text(s, 9.6, 2.2, 2.9, 3.95, [[("4 views", {"bold": True})], [("+9.20 dB", {"font": HEAD, "size": 32})],
+text(s, 9.6, 2.2, 2.9, 3.95, [[("4 views", {"bold": True})], [("9.69 → 18.90", {"font": HEAD, "size": 26})],
                               [("8 views", {"bold": True})], [("A: ρ = 0.18", {})], [("B: −6.6% of gap", {})]],
      color=WHITE, space=8)
 
