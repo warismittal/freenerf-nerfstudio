@@ -1,18 +1,19 @@
-Independent PyTorch implementation, 75,000 steps x 512 rays, seed 42 (fixed), one T4 per run.
+Implementation B (plain PyTorch `crosscheck_pytorch/recovery`): 75,000 updates x 512 rays, softplus density, seed 42, one T4 per run.
 
-| Scene | Arm | Train views | Test views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
-|---|---|---|---|---|---|---|---|
-| Lego | dense vanilla | - | - | not in this repository | | | |
-| Lego | 8-view vanilla | 8 | 25 | 25.62 | 0.894 | 0.079 | 32.53 |
-| Lego | 8-view FreeNeRF | 8 | 25 | 25.35 | 0.883 | 0.081 | 30.29 |
-| Chair | dense vanilla | 100 | 25 | 31.71 | 0.964 | 0.036 | - |
-| Chair | 8-view vanilla | 8 | 25 | 24.93 | 0.896 | 0.108 | 32.88 |
-| Chair | 8-view FreeNeRF | - | - | not in this repository | | | |
-| Cubes (own) | dense vanilla | 64 | 12 | 20.05 | 0.660 | 0.368 | - |
-| Cubes (own) | 8-view vanilla | 8 | 12 | 16.43 | 0.525 | 0.473 | 34.43 |
-| Cubes (own) | 8-view FreeNeRF | 8 | 12 | 16.52 | 0.512 | 0.518 | 31.12 |
+| Scene | Arm | Train views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
+|---|---|---|---|---|---|---|
+| Lego | all views, vanilla | 100 | 29.65 | 0.940 | 0.041 | - |
+| Lego | 8 views, vanilla | 8 | 25.62 | 0.894 | 0.079 | 32.53 |
+| Lego | 8 views, FreeNeRF | 8 | 25.35 | 0.883 | 0.081 | 30.29 |
+| Chair | all views, vanilla | 100 | 31.71 | 0.964 | 0.036 | - |
+| Chair | 8 views, vanilla | 8 | 24.93 | 0.896 | 0.108 | 32.88 |
+| Chair | 8 views, FreeNeRF | 8 | stopped early (not scored) | | | |
+| Cubes (own) | all views, vanilla | 64 | 20.05 | 0.660 | 0.368 | - |
+| Cubes (own) | 8 views, vanilla | 8 | 16.43 | 0.525 | 0.473 | 34.43 |
+| Cubes (own) | 8 views, FreeNeRF | 8 | 16.52 | 0.512 | 0.518 | 31.12 |
 
-Paired bootstrap on Cubes (own) (10000 resamples, seed 42): FreeNeRF gain +0.09 dB [-0.20, +0.42], gap recovery 2.4% [-6.2, 13.1].
+Paired bootstrap over held-out views (10,000 resamples, seed 42), conditional on one trained model per arm:
 
-Lego's all-view reference run of this implementation is not among the committed logs, so no Lego gap is reported here.
-Chair's 8-view FreeNeRF run of this implementation was not completed.
+- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.51, -0.00]; gap recovery -6.6% [-15.6, -0.0].
+- Chair: dense advantage 6.78 dB; FreeNeRF arm stopped early, so no recovery is reported.
+- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.20, +0.42]; gap recovery +2.4% [-6.2, +13.1].

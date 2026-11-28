@@ -11,14 +11,23 @@ rho = (PSNR_reg@8 - PSNR_vanilla@8) / (PSNR_vanilla@dense - PSNR_vanilla@8)     
 
 Authors: **Waris (1024170155)** and **Tanishq (1024170156)**, Thapar Institute of Engineering and Technology. Supervisor: Dr. Shailendra Tiwari.
 
-## Reproduce the main table (one command)
+## Reproduce the results (one command)
 ```bash
-pip install -r requirements.txt && pip install -e .
-bash run_all.sh                    # NVIDIA GPU: data -> all runs of the submission plan -> results/tables/main_table.md
-bash run_all.sh --tables-only      # any machine, no GPU: rebuild every table/figure/verdict from the committed run results
+# any machine, no GPU (~1 min): rebuild every reported table, figure and verdict from the committed run logs
+bash run_all.sh --setup-light && bash run_all.sh --tables-only
+
+# full reproduction on Linux + NVIDIA GPU (Python >= 3.10, CUDA PyTorch)
+bash run_all.sh --setup        # PyTorch, nerfstudio, evaluation deps, this package, Implementation-B extras
+bash run_all.sh --check        # environment, GPU, data and result paths
+bash run_all.sh                # data -> manifests -> 22 runs (7,000 it x 4,096 rays, AMP) -> tables / figures / verdict
+bash run_all.sh --test         # unit + integration tests of both implementations
 ```
-`run_all.sh` skips runs whose results already exist, so it can be resumed after an interrupted session.
-Seeds are fixed per run (`--machine.seed`), printed as `SEED=` in the console and written into every log in `results/logs/`.
+`bash run_all.sh --help` lists every mode, path and knob (`DATA_ROOT`, `MANIFESTS`, `RESULTS`, `ITERS`, `RAYS`, `AMP`,
+`DEVICE`, `PLAN`, `ONLY`); the defaults reproduce the report. Finished runs are skipped, so an interrupted session can be
+resumed. Seeds are fixed per run (`_s0`, `_s1`, `_s2` in the run id -> `--machine.seed`), printed as `SEED=` in the console
+and written into every log in `results/logs/`. Implementation B (plain PyTorch, seed 42) is trained stage by stage with the
+notebooks in `crosscheck_pytorch/recovery/` (`OPERATIONS.md` gives every command); `run_all.sh` rebuilds its table from
+the committed run files.
 
 ## Dataset (not in this repository)
 - **NeRF-synthetic** (Mildenhall et al., ECCV 2020): download `nerf_synthetic.zip` from the NeRF project page
@@ -74,42 +83,39 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 "real" is our cubes capture (77 photos, 54 posed by COLMAP); its all-view reference did not fit the GPU budget. Our first capture (laptop on a desk, `results/real_v1_laptop/`): vanilla 11.17 dB, FreeNeRF 12.65 dB, all 48 views 18.10 dB, ρ = 0.21. "(no gap)" marks scenes where the 100-view reference is less than the pre-declared gap above the 8-view model, so ρ is reported but not used as evidence. Chair and Drums collapsed to an empty field in every arm (report, Section 5). E is RegNeRF's depth-smoothness prior, run as a comparator.
 <!-- /MAIN_TABLE -->
 
-### Cross-check: independent PyTorch implementation (Tanishq)
-`crosscheck_pytorch/` is a separate plain-PyTorch NeRF written by Tanishq (no nerfstudio). Its Kaggle runs used the same
-DietNeRF 8-view split and 25 test views as the main table, softplus density, 512 rays per step, 75,000 steps
-(50k exponential decay + 25k hold), the frequency mask fully open at 50% of training and the occlusion penalty
-(λ = 0.01, M = 20), seed 42, one Tesla T4 per run. Everything those runs wrote is committed under
-`results/crosscheck_pytorch/`: per-run config and hardware (`runs/<scene>/<arm>/seed-42/run.json`), training logs
-(`training.log`, `training.jsonl`), per-view test metrics and renders (`eval/`), split manifests, the paired bootstrap
-(`comparison.json`) and orbit videos. `python scripts/crosscheck_table.py` (also run by `run_all.sh`) rebuilds this table
-from those files:
+### Implementation B: independent plain-PyTorch NeRF (Tanishq)
+`crosscheck_pytorch/` is a separate hierarchical NeRF written in plain PyTorch (no nerfstudio). `recovery/` holds the trainer
+that produced every number below (softplus density, finite ray integration, frequency annealing fully open at 50% of
+training + the near-camera density penalty λ = 0.01, M = 20) and the Kaggle stage notebooks that ran it; `sparse_nerf/` is
+its first CLI version. It uses the same DietNeRF 8-view split and 25 test views as Implementation A, 512 rays per update and
+75,000 updates (50k exponential decay + 25k hold). Run logs, configs, hardware and per-view metrics:
+`results/crosscheck_pytorch/runs/`; Lego comparison, per-view CSVs and videos: `crosscheck_pytorch/results/recovery/`.
+Rebuilt by `python scripts/crosscheck_table.py` (also run by `run_all.sh`):
 
-Independent PyTorch implementation, 75,000 steps x 512 rays, seed 42 (fixed), one T4 per run.
+Implementation B (plain PyTorch `crosscheck_pytorch/recovery`): 75,000 updates x 512 rays, softplus density, seed 42, one T4 per run.
 
-| Scene | Arm | Train views | Test views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
-|---|---|---|---|---|---|---|---|
-| Lego | dense vanilla | - | - | not in this repository | | | |
-| Lego | 8-view vanilla | 8 | 25 | 25.62 | 0.894 | 0.079 | 32.53 |
-| Lego | 8-view FreeNeRF | 8 | 25 | 25.35 | 0.883 | 0.081 | 30.29 |
-| Chair | dense vanilla | 100 | 25 | 31.71 | 0.964 | 0.036 | - |
-| Chair | 8-view vanilla | 8 | 25 | 24.93 | 0.896 | 0.108 | 32.88 |
-| Chair | 8-view FreeNeRF | - | - | not in this repository | | | |
-| Cubes (own) | dense vanilla | 64 | 12 | 20.05 | 0.660 | 0.368 | - |
-| Cubes (own) | 8-view vanilla | 8 | 12 | 16.43 | 0.525 | 0.473 | 34.43 |
-| Cubes (own) | 8-view FreeNeRF | 8 | 12 | 16.52 | 0.512 | 0.518 | 31.12 |
+| Scene | Arm | Train views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
+|---|---|---|---|---|---|---|
+| Lego | all views, vanilla | 100 | 29.65 | 0.940 | 0.041 | - |
+| Lego | 8 views, vanilla | 8 | 25.62 | 0.894 | 0.079 | 32.53 |
+| Lego | 8 views, FreeNeRF | 8 | 25.35 | 0.883 | 0.081 | 30.29 |
+| Chair | all views, vanilla | 100 | 31.71 | 0.964 | 0.036 | - |
+| Chair | 8 views, vanilla | 8 | 24.93 | 0.896 | 0.108 | 32.88 |
+| Chair | 8 views, FreeNeRF | 8 | stopped early (not scored) | | | |
+| Cubes (own) | all views, vanilla | 64 | 20.05 | 0.660 | 0.368 | - |
+| Cubes (own) | 8 views, vanilla | 8 | 16.43 | 0.525 | 0.473 | 34.43 |
+| Cubes (own) | 8 views, FreeNeRF | 8 | 16.52 | 0.512 | 0.518 | 31.12 |
 
-Paired bootstrap on Cubes (own) (10000 resamples, seed 42): FreeNeRF gain +0.09 dB [-0.20, +0.42], gap recovery 2.4% [-6.2, 13.1].
+Paired bootstrap over held-out views (10,000 resamples, seed 42), conditional on one trained model per arm:
 
-Lego's all-view reference run of this implementation is not among the committed logs, so no Lego gap is reported here.
-Chair's 8-view FreeNeRF run of this implementation was not completed.
+- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.51, -0.00]; gap recovery -6.6% [-15.6, -0.0].
+- Chair: dense advantage 6.78 dB; FreeNeRF arm stopped early, so no recovery is reported.
+- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.20, +0.42]; gap recovery +2.4% [-6.2, +13.1].
 
-These runs were trained with the revision of the trainer recorded in each `run.json` (`backend:
-recovery-pytorch-finite-softplus-v1`); that revision adds softplus density, a finite last sample interval and the
-occlusion term to the code in `crosscheck_pytorch/` and is not in this folder yet. Because the budget and trainer
-differ, these scores are kept out of the main table. They matter for two findings: the PyTorch implementation trains
-Chair (24.93 dB at 8 views), so the nerfstudio Chair collapse is a configuration failure rather than a property of the
-scene; and with 75k steps, FreeNeRF does not improve 8-view PSNR on Lego (−0.27 dB) or our cubes (+0.09 dB, interval
-includes zero), consistent with the small 8-view effect in the main table.
+Two findings come from Implementation B: it trains Chair (24.93 dB at 8 views, 31.71 dB dense), so the nerfstudio Chair
+collapse is a configuration failure, not a property of the scene; and with 75,000 updates FreeNeRF does not improve 8-view
+PSNR (Lego −0.26 dB with an interval just below zero, cubes +0.09 dB with an interval containing zero). Its COLMAP
+registration of the cubes photos (76 of 77 images, 0.736 px) is also better than Implementation A's (54 of 77).
 
 ## What was implemented and what was reused
 | Implemented here | Reused |
