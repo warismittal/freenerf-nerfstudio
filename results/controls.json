@@ -1,0 +1,57 @@
+[
+ {
+  "control": "C5 manifest hashes",
+  "result": "FAIL",
+  "note": "['HASHES.txt missing']"
+ },
+ {
+  "control": "C8 metric identities",
+  "result": "PASS",
+  "note": "{'psnr_exact': True, 'ssim_identity': True, 'psnr_identity_inf': True, 'rho_zero_for_vanilla': True, 'rho_one_for_dense': True}"
+ },
+ {
+  "control": "C9 diagnostic identities",
+  "result": "PASS",
+  "note": "{'billboard_omega_near_1': True, 'empty_omega_zero': True, 'empty_background_opacity_zero': True, 'r_hi_identity_one': True}"
+ },
+ {
+  "control": "C3 overfit chair s0",
+  "result": "FAIL",
+  "note": "train 13.8 dB"
+ },
+ {
+  "control": "C3 overfit drums s0",
+  "result": "FAIL",
+  "note": "train 11.2 dB"
+ },
+ {
+  "control": "C3 overfit lego s0",
+  "result": "FAIL",
+  "note": "train 27.6 dB"
+ },
+ {
+  "control": "C3 overfit lego s1",
+  "result": "FAIL",
+  "note": "train 27.7 dB"
+ },
+ {
+  "control": "C3 overfit lego s2",
+  "result": "FAIL",
+  "note": "train 27.2 dB"
+ },
+ {
+  "control": "C3 overfit real s0",
+  "result": "FAIL",
+  "note": "train 11.6 dB"
+ },
+ {
+  "control": "C4 dense Lego within 2 dB of 32.54",
+  "result": "FAIL",
+  "note": "25.31 dB (400x400, fewer iterations than the paper: expect a gap; state it)"
+ },
+ {
+  "control": "C4 PSNR non-decreasing with N (lego)",
+  "result": "PASS",
+  "note": ""
+ }
+]
