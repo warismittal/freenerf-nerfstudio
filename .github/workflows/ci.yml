@@ -10,5 +10,5 @@ jobs:
       - name: Install CPU-only dependencies (no torch / nerfstudio needed for the maths, data and statistics tests)
         run: pip install numpy scipy scikit-image pillow pandas matplotlib pyyaml pytest ruff
       - run: ruff check .
-      - run: python -m compileall -q freenerf_ns evalkit scripts
-      - run: pytest -q
+      - run: python -m compileall -q freenerf_ns evalkit scripts slides
+      - run: pytest -q tests          # Implementation B tests need PyTorch; run them with: bash run_all.sh --test

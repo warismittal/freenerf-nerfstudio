@@ -1,13 +1,23 @@
-# Pin the exact versions after your first successful install:  pip freeze > requirements.<mac|cuda>.lock
-nerfstudio
-lpips
-scikit-image
+# Implementation A (nerfstudio) and the evaluation / reporting tools.
+# Install PyTorch with CUDA first (https://pytorch.org/get-started/locally/), then:  pip install -r requirements.txt
+# The exact versions used for the reported runs (torch 2.11.0+cu130 on a Tesla T4) are printed at the top of every
+# log in results/logs/.  `bash run_all.sh --setup` does all of this.
+
+# training
+nerfstudio            # base vanilla-nerf model, trainer and Blender data parser
+# evaluation
+lpips                 # LPIPS (AlexNet) perceptual metric
+scikit-image          # SSIM
 scipy
 numpy
 pandas
+# figures, report and slides
 matplotlib
 pillow
 pyyaml
-optuna
+python-pptx
+# development
 pytest
 ruff
+# optional: offline results dashboard (streamlit run app/results_dashboard.py)
+# streamlit

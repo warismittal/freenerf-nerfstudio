@@ -1,42 +1,41 @@
 #!/usr/bin/env bash
-# =====================================================================================================================
-#  UCS532 Topic 16 - Sparse-view NeRF with FreeNeRF.  ONE entry point for setup, tests, training and every table.
-# =====================================================================================================================
+# ======================================================================================================================
+#  run_all.sh - single entry point for the UCS532 Topic 16 project (sparse-view NeRF with FreeNeRF)
 #
-#  QUICK START (any machine, no GPU, ~1 min): rebuild every reported table and figure from the committed run logs
-#      bash run_all.sh --setup-light      # numpy/pandas/scipy/matplotlib/pyyaml only
-#      bash run_all.sh --tables-only
+#  Usage:  bash run_all.sh [MODE]                (run from anywhere; the script moves to the repository root)
 #
-#  FULL REPRODUCTION (Linux + NVIDIA GPU, CUDA PyTorch; ~52 min per run on a Tesla T4, 22 runs):
-#      bash run_all.sh --setup            # Python >= 3.10; installs nerfstudio + evaluation deps + this package
-#      bash run_all.sh                    # data -> manifests -> all runs -> tables / figures / verdict
+#  MODE              WHAT IT DOES                                                              NEEDS
+#  --tables-only     rebuild every table, figure and report number from the committed logs     CPU, ~1 min
+#  (no argument)     full reproduction: data -> splits -> 22 training runs -> tables            NVIDIA GPU, ~20 GPU-h
+#  --setup-light     install the small set of packages that --tables-only needs                 pip
+#  --setup           install everything for training (PyTorch, nerfstudio, LPIPS, this package) pip, CUDA
+#  --check           show Python, packages, GPU and which data / result paths exist             -
+#  --test            run the unit and integration tests of both implementations                 CPU
+#  --report          --tables-only, then compile report/main.pdf (needs latexmk + pdflatex)     TeX Live
+#  --slides          rebuild docs/UCS532_P16_slides.pptx from the committed results             python-pptx
+#  --help            print this header
 #
-#  OTHER MODES
-#      bash run_all.sh --test             # unit + integration tests of both implementations (CPU)
-#      bash run_all.sh --check            # print the environment, paths and what is present / missing
-#      bash run_all.sh --help
+#  Typical first run on a laptop:   bash run_all.sh --setup-light && bash run_all.sh --tables-only
+#  Typical run on a GPU machine:    bash run_all.sh --setup && bash run_all.sh --check && bash run_all.sh
 #
-#  PATHS (all relative to the repository root; override with environment variables)
-#      DATA_ROOT  = data/blender400       NeRF-synthetic downscaled to 400x400 (written by scripts/get_data.sh)
-#                   data/blender400/real  self-captured cubes scene (converted by scripts/real_scene.py; not in git)
-#      MANIFESTS  = manifests/            split manifests; index.json is committed, per-split files are written on first use
-#      OUTPUTS    = outputs/              nerfstudio run folders and checkpoints (not in git)
-#      RESULTS    = results/              committed outputs:
-#                     runs/*.json           per-run metrics (per test view), one file per run, seed in the name (_s0, _s1 ...)
-#                     logs/*.log            full console logs; every log prints SEED=, the GPU and TRAIN_SECONDS
-#                     tables/main_table.md  Table 1 of the report (Implementation A, nerfstudio)
-#                     tables/crosscheck_table.md  Implementation B (plain PyTorch) table
-#                     hypotheses.json, controls.json, figures/, previews/, videos/
-#      crosscheck_pytorch/                Implementation B source (sparse_nerf/ CLI, recovery/ trainer + Kaggle stage notebooks)
-#      results/crosscheck_pytorch/runs/   Implementation B run logs, configs, per-view metrics and renders
+#  PATHS (relative to the repository root; each can be overridden with an environment variable of the same name)
+#    DATA_ROOT=data/blender400   NeRF-synthetic at 400x400, written by scripts/get_data.sh (never committed)
+#    MANIFESTS=manifests         train/test split files; index.json is committed, per-split files are written on first use
+#    RESULTS=results             committed outputs (see README "Repository layout")
+#    PYTHON=python               interpreter to use
 #
-#  TRAINING KNOBS (Implementation A): ITERS=7000  RAYS=4096  AMP=1 (mixed precision)  DEVICE=cuda  PLAN=submission|core
-#                                     ONLY=E1,E2a (experiment ids; list them with python scripts/run_all.py --list) - defaults match the report.
-#  Implementation B is trained stage by stage with the notebooks in crosscheck_pytorch/recovery/ (75,000 updates x 512 rays,
-#  seed 42); see crosscheck_pytorch/recovery/OPERATIONS.md. Its scores are rebuilt here from the committed run files.
-# =====================================================================================================================
+#  TRAINING SETTINGS (Implementation A, nerfstudio) - the defaults are the ones used for the report
+#    ITERS=7000  RAYS=4096  AMP=1 (mixed precision)  DEVICE=cuda  PLAN=submission
+#    ONLY=E1,E2a   run only some experiments (list them with: python scripts/run_all.py --list)
+#  Seeds are part of every run id (lego_A_n8_s0 -> seed 0), passed to nerfstudio, and printed as SEED= in results/logs/.
+#
+#  Implementation B (plain PyTorch, pytorch_nerf/) was trained stage by stage on Kaggle with the notebooks in
+#  pytorch_nerf/recovery/ (seed 42, 75,000 updates x 512 rays; commands in pytorch_nerf/recovery/OPERATIONS.md).
+#  This script rebuilds its table and figure from the committed run files in results/pytorch_nerf/.
+# ======================================================================================================================
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")"                      # always work from the repository root
+
 PY=${PYTHON:-python}
 DATA_ROOT=${DATA_ROOT:-data/blender400}
 MANIFESTS=${MANIFESTS:-manifests}
@@ -48,99 +47,117 @@ DEVICE=${DEVICE:-cuda}
 PLAN=${PLAN:-submission}
 MODE=${1:-full}
 
-say() { printf '\n>> %s\n' "$*"; }
+# ---------------------------------------------------------------------------------------------------------- helpers
+step() { printf '\n==> %s\n' "$*"; }
+die()  { printf '\n!! %s\n' "$*" >&2; exit 1; }
 
-need_python() {
-  command -v "$PY" >/dev/null || { echo "!! '$PY' not found. Install Python >= 3.10 or set PYTHON=/path/to/python"; exit 1; }
+require_python() {                        # Python >= 3.10 is needed by both implementations
+  command -v "$PY" >/dev/null 2>&1 || die "'$PY' not found. Install Python >= 3.10 or set PYTHON=/path/to/python"
   "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' \
-    || { echo "!! Python >= 3.10 required (found $("$PY" -V 2>&1))"; exit 1; }
+    || die "Python >= 3.10 required, found $("$PY" -V 2>&1)"
 }
 
-tables() {
-  say "Implementation A (nerfstudio): aggregate ${RESULTS}/runs -> tables, figures, hypotheses, verdict"
+rebuild_tables() {                        # everything below reads only committed files: no GPU, no dataset
+  step "Implementation A (nerfstudio): per-run results -> main table, ablation, view sweep, hypotheses, figures"
   "$PY" -m evalkit.aggregate --results "$RESULTS" --manifests "$MANIFESTS"
-  say "Implementation B (plain PyTorch): rebuild its table from committed run files"
-  "$PY" scripts/crosscheck_table.py > /dev/null
-  "$PY" scripts/make_implb_figure.py > /dev/null 2>&1 || echo "   (report figure skipped: needs matplotlib + pillow)"
-  say "Controls C1-C9"
+  step "Control checks C1-C9 (reported, never used to change a result)"
   "$PY" scripts/run_controls.py --results "$RESULTS" --manifests "$MANIFESTS" || true
+  step "Implementation B (plain PyTorch): run files -> table"
+  "$PY" scripts/make_pytorch_nerf_table.py > /dev/null
+  step "Report numbers and figures (report/generated/, report/figures/)"
+  "$PY" scripts/make_report_assets.py --results "$RESULTS" --out report/generated > /dev/null
+  "$PY" scripts/make_pytorch_nerf_figure.py > /dev/null
+  "$PY" scripts/make_method_figure.py > /dev/null
   echo
-  echo "Report Table 1 (Implementation A): ${RESULTS}/tables/main_table.md"
-  cat "${RESULTS}/tables/main_table.md"
+  echo "Main table (report Table 1):   $RESULTS/tables/main_table.md"
+  cat "$RESULTS/tables/main_table.md"
   echo
-  echo "Implementation B: ${RESULTS}/tables/crosscheck_table.md"
-  cat "${RESULTS}/tables/crosscheck_table.md"
+  echo "Implementation B (report Table 3):   $RESULTS/tables/pytorch_nerf_table.md"
+  cat "$RESULTS/tables/pytorch_nerf_table.md"
 }
 
+# ------------------------------------------------------------------------------------------------------------ modes
 case "$MODE" in
   -h|--help)
-    sed -n '2,40p' "$0"; exit 0 ;;
+    sed -n '2,36p' "$0" ;;
 
   --setup-light)
-    need_python
-    say "Installing the table/figure dependencies"
-    "$PY" -m pip install numpy pandas scipy matplotlib pyyaml pillow
-    exit 0 ;;
+    require_python
+    step "Installing the packages needed to rebuild tables and figures"
+    "$PY" -m pip install numpy pandas scipy matplotlib pyyaml pillow ;;
 
   --setup)
-    need_python
-    command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total --format=csv || echo "!! no NVIDIA GPU visible: training needs one; --tables-only does not"
-    say "Installing PyTorch first (pick the CUDA build for your driver: https://pytorch.org/get-started/locally/)"
+    require_python
+    command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi --query-gpu=name,memory.total --format=csv \
+      || echo "   (no NVIDIA GPU visible: training needs one, --tables-only does not)"
+    step "PyTorch (for a specific CUDA version pick the command from https://pytorch.org/get-started/locally/)"
     "$PY" -c 'import torch' 2>/dev/null || "$PY" -m pip install torch torchvision
-    say "Installing Implementation A (nerfstudio + evaluation) and this package"
+    step "Implementation A: nerfstudio, evaluation packages, and this repository as a package"
     "$PY" -m pip install -r requirements.txt
     "$PY" -m pip install -e .
-    say "Installing Implementation B extras"
-    "$PY" -m pip install -r crosscheck_pytorch/requirements.txt
-    say "Setup done. Next: bash run_all.sh --check"
-    exit 0 ;;
+    step "Implementation B: its extra packages"
+    "$PY" -m pip install -r pytorch_nerf/requirements.txt
+    step "Done. Next: bash run_all.sh --check" ;;
 
   --check)
-    need_python
+    require_python
     "$PY" -V
-    "$PY" - <<'PYCHK'
+    "$PY" - <<'PYCHECK'
 import importlib
-for m in ["numpy", "pandas", "scipy", "matplotlib", "torch", "nerfstudio", "lpips", "skimage", "pytest"]:
+for name in ["numpy", "pandas", "scipy", "matplotlib", "torch", "nerfstudio", "lpips", "skimage", "pytest", "pptx"]:
     try:
-        mod = importlib.import_module(m); print(f"  ok       {m:12s} {getattr(mod, '__version__', '')}")
+        module = importlib.import_module(name)
+        print(f"  ok       {name:11s} {getattr(module, '__version__', '')}")
     except Exception:
-        print(f"  missing  {m}")
+        print(f"  missing  {name}")
 try:
-    import torch; print("  cuda    ", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")
+    import torch
+    print("  cuda    ", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")
 except Exception:
     pass
-PYCHK
-    for p in "$DATA_ROOT/lego/transforms_train.json" "$MANIFESTS/index.json" "$RESULTS/runs" "$RESULTS/logs" "crosscheck_pytorch/recovery"; do
-      [ -e "$p" ] && echo "  present  $p" || echo "  missing  $p"
-    done
-    exit 0 ;;
+PYCHECK
+    for path in "$DATA_ROOT/lego/transforms_train.json" "$MANIFESTS/index.json" "$RESULTS/runs" "$RESULTS/logs" \
+                "$RESULTS/pytorch_nerf/runs" "pytorch_nerf/recovery"; do
+      [ -e "$path" ] && echo "  present  $path" || echo "  missing  $path"
+    done ;;
 
   --test)
-    need_python
-    say "Implementation A tests"
+    require_python
+    step "Implementation A tests (maths, data, statistics; nerfstudio tests are skipped if it is not installed)"
     "$PY" -m pytest -q tests
-    say "Implementation B tests (need torch)"
-    (cd crosscheck_pytorch && "$PY" -m pytest -q tests)
-    exit 0 ;;
+    step "Implementation B tests (need PyTorch)"
+    (cd pytorch_nerf && "$PY" -m pytest -q tests) ;;
 
   --tables-only)
-    need_python
-    tables
-    exit 0 ;;
+    require_python
+    rebuild_tables ;;
+
+  --report)
+    require_python
+    rebuild_tables
+    command -v latexmk >/dev/null 2>&1 || die "latexmk not found (install TeX Live), or open report/main.tex in Overleaf"
+    step "Compiling report/main.pdf"
+    (cd report && latexmk -pdf -interaction=nonstopmode -quiet main.tex)
+    cp report/main.pdf docs/UCS532_P16_report.pdf
+    echo "   wrote docs/UCS532_P16_report.pdf" ;;
+
+  --slides)
+    require_python
+    step "Rebuilding the 10-slide deck from committed results"
+    (cd slides && "$PY" make_slide_images.py && "$PY" build_deck.py) ;;
 
   full)
-    need_python
-    say "Seeds are fixed per run (_s0/_s1/_s2 -> --machine.seed) and printed as SEED= in results/logs/*.log"
+    require_python
+    step "Data: NeRF-synthetic -> $DATA_ROOT (skipped if present)"
     [ -f "$DATA_ROOT/lego/transforms_train.json" ] || bash scripts/get_data.sh
-    # split manifests are deterministic functions of the dataset: write them on first use, then verify them
+    step "Splits: write the manifests on first use, then verify their hashes"
     [ -f "$MANIFESTS/lego_n8.json" ] || "$PY" scripts/make_manifests.py --data-root "$DATA_ROOT" --manifests "$MANIFESTS"
     "$PY" scripts/make_manifests.py --check --manifests "$MANIFESTS"
-    AMPFLAG=""; [ "$AMP" = "1" ] && AMPFLAG="--amp"
-    say "Training plan '$PLAN': $ITERS iterations x $RAYS rays per run on $DEVICE (finished runs are skipped)"
-    "$PY" scripts/run_all.py --plan "$PLAN" --iters "$ITERS" --device "$DEVICE" --rays "$RAYS" $AMPFLAG ${ONLY:+--only "$ONLY"}
-    tables
-    exit 0 ;;
+    AMP_FLAG=""; [ "$AMP" = "1" ] && AMP_FLAG="--amp"
+    step "Training plan '$PLAN': $ITERS iterations x $RAYS rays per run on $DEVICE (finished runs are skipped)"
+    "$PY" scripts/run_all.py --plan "$PLAN" --iters "$ITERS" --device "$DEVICE" --rays "$RAYS" $AMP_FLAG ${ONLY:+--only "$ONLY"}
+    rebuild_tables ;;
 
   *)
-    echo "unknown option '$MODE' (use --help)"; exit 2 ;;
+    die "unknown mode '$MODE' (bash run_all.sh --help lists the modes)" ;;
 esac
