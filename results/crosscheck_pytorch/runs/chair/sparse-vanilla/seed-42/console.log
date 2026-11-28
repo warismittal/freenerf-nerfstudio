@@ -1,0 +1,5 @@
+step 1000 | fine opacity 0.9099 | region PSNR 17.48 | white 6.37
+step 1500 | fine opacity 0.9348 | region PSNR 17.88 | white 6.37
+6.569 steps/s | remaining training 2.051 h
+step 2000 | fine opacity 0.9516 | region PSNR 19.10 | white 6.37
+6.497 steps/s | remaining training 2.052 h

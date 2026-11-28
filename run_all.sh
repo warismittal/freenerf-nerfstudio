@@ -21,6 +21,7 @@ if [ "${1:-}" != "--tables-only" ]; then
   python scripts/run_all.py --plan "$PLAN" --iters "$ITERS" --device "$DEVICE" --rays "${RAYS:-4096}" ${AMP:+--amp} ${ONLY:+--only "$ONLY"}
 fi
 python -m evalkit.aggregate --results results --manifests manifests
+python scripts/crosscheck_table.py > /dev/null
 python scripts/run_controls.py --results results --manifests manifests || true
 echo
 echo "Main table: results/tables/main_table.md     Hypotheses + verdict: results/hypotheses.json"

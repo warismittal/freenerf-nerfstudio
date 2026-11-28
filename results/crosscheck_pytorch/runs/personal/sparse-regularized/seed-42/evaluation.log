@@ -1,0 +1,25 @@
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+[test 1/12] images/view_003.jpg  PSNR 14.587  SSIM 0.4253  LPIPS-Alex 0.5097
+[test 2/12] images/view_012.jpg  PSNR 12.846  SSIM 0.3944  LPIPS-Alex 0.5722
+[test 3/12] images/view_026.jpg  PSNR 19.322  SSIM 0.6486  LPIPS-Alex 0.3953
+[test 4/12] images/view_040.jpg  PSNR 17.276  SSIM 0.5513  LPIPS-Alex 0.5313
+[test 5/12] images/view_041.jpg  PSNR 15.246  SSIM 0.4797  LPIPS-Alex 0.5849
+[test 6/12] images/view_045.jpg  PSNR 17.625  SSIM 0.5418  LPIPS-Alex 0.5105
+[test 7/12] images/view_047.jpg  PSNR 16.569  SSIM 0.4491  LPIPS-Alex 0.5830
+[test 8/12] images/view_048.jpg  PSNR 16.332  SSIM 0.4982  LPIPS-Alex 0.5675
+[test 9/12] images/view_051.jpg  PSNR 14.696  SSIM 0.4424  LPIPS-Alex 0.5267
+[test 10/12] images/view_053.jpg  PSNR 15.842  SSIM 0.5176  LPIPS-Alex 0.5718
+[test 11/12] images/view_069.jpg  PSNR 16.421  SSIM 0.5069  LPIPS-Alex 0.5289
+[test 12/12] images/view_075.jpg  PSNR 21.498  SSIM 0.6877  LPIPS-Alex 0.3380
+[train 1/8] PSNR 30.398
+[train 2/8] PSNR 31.824
+[train 3/8] PSNR 31.945
+[train 4/8] PSNR 30.750
+[train 5/8] PSNR 30.808
+[train 6/8] PSNR 30.910
+[train 7/8] PSNR 31.128
+[train 8/8] PSNR 31.192
+Saved /kaggle/working/recovery-stage17/instances/sparse-regularized/hold-9caafdf241690a753e30f9b803abbb75/eval/metrics.json

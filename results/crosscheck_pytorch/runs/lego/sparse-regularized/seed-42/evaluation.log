@@ -1,0 +1,38 @@
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+[test 1/25] test/r_0.png  PSNR 23.202  SSIM 0.8412  LPIPS-Alex 0.1126
+[test 2/25] test/r_8.png  PSNR 22.180  SSIM 0.8509  LPIPS-Alex 0.1094
+[test 3/25] test/r_16.png  PSNR 24.505  SSIM 0.8771  LPIPS-Alex 0.0873
+[test 4/25] test/r_24.png  PSNR 26.466  SSIM 0.9094  LPIPS-Alex 0.0660
+[test 5/25] test/r_32.png  PSNR 27.345  SSIM 0.9213  LPIPS-Alex 0.0558
+[test 6/25] test/r_40.png  PSNR 26.330  SSIM 0.8981  LPIPS-Alex 0.0685
+[test 7/25] test/r_48.png  PSNR 24.366  SSIM 0.8585  LPIPS-Alex 0.0884
+[test 8/25] test/r_56.png  PSNR 28.067  SSIM 0.8937  LPIPS-Alex 0.0525
+[test 9/25] test/r_64.png  PSNR 26.272  SSIM 0.8980  LPIPS-Alex 0.0677
+[test 10/25] test/r_72.png  PSNR 22.505  SSIM 0.8689  LPIPS-Alex 0.1027
+[test 11/25] test/r_80.png  PSNR 22.038  SSIM 0.8516  LPIPS-Alex 0.1228
+[test 12/25] test/r_88.png  PSNR 23.383  SSIM 0.8708  LPIPS-Alex 0.0984
+[test 13/25] test/r_96.png  PSNR 29.147  SSIM 0.9407  LPIPS-Alex 0.0399
+[test 14/25] test/r_104.png  PSNR 28.845  SSIM 0.9335  LPIPS-Alex 0.0435
+[test 15/25] test/r_112.png  PSNR 26.288  SSIM 0.8931  LPIPS-Alex 0.0752
+[test 16/25] test/r_120.png  PSNR 24.224  SSIM 0.8865  LPIPS-Alex 0.1003
+[test 17/25] test/r_128.png  PSNR 24.770  SSIM 0.9118  LPIPS-Alex 0.0829
+[test 18/25] test/r_136.png  PSNR 27.095  SSIM 0.9248  LPIPS-Alex 0.0564
+[test 19/25] test/r_144.png  PSNR 25.578  SSIM 0.8890  LPIPS-Alex 0.0644
+[test 20/25] test/r_152.png  PSNR 26.733  SSIM 0.8622  LPIPS-Alex 0.0680
+[test 21/25] test/r_160.png  PSNR 28.231  SSIM 0.9005  LPIPS-Alex 0.0571
+[test 22/25] test/r_168.png  PSNR 26.347  SSIM 0.8837  LPIPS-Alex 0.0664
+[test 23/25] test/r_176.png  PSNR 23.757  SSIM 0.8467  LPIPS-Alex 0.1057
+[test 24/25] test/r_184.png  PSNR 22.590  SSIM 0.8262  LPIPS-Alex 0.1205
+[test 25/25] test/r_192.png  PSNR 23.571  SSIM 0.8396  LPIPS-Alex 0.1099
+[train 1/8] PSNR 31.221
+[train 2/8] PSNR 29.682
+[train 3/8] PSNR 30.248
+[train 4/8] PSNR 30.665
+[train 5/8] PSNR 31.821
+[train 6/8] PSNR 29.392
+[train 7/8] PSNR 29.842
+[train 8/8] PSNR 29.420
+Saved /kaggle/working/recovery-stage9/instances/sparse-regularized/hold-4f720a6e750b61c8ae778a0469d3612b/eval/metrics.json

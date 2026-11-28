@@ -1,0 +1,50 @@
+step 0 | fine opacity 0.8391 | region PSNR 13.56 | white 5.39
+step 1 | fine opacity 0.8399 | region PSNR 13.70 | white 5.39
+3.078 steps/s | remaining training 4.513 h
+step 32 | fine opacity 0.8620 | region PSNR 15.56 | white 5.39
+5.861 steps/s | remaining training 2.368 h
+step 128 | fine opacity 0.8730 | region PSNR 16.66 | white 5.39
+5.872 steps/s | remaining training 2.359 h
+step 500 | fine opacity 0.9887 | region PSNR 17.51 | white 5.39
+5.282 steps/s | remaining training 2.603 h
+step 500 | fine opacity 0.9887 | region PSNR 17.51 | white 5.39
+step 1000 | fine opacity 0.9924 | region PSNR 17.64 | white 5.39
+4.883 steps/s | remaining training 2.788 h
+step 1500 | fine opacity 0.9899 | region PSNR 18.29 | white 5.39
+4.901 steps/s | remaining training 2.749 h
+step 2000 | fine opacity 0.9854 | region PSNR 19.18 | white 5.39
+4.912 steps/s | remaining training 2.715 h
+step 2000 | fine opacity 0.9854 | region PSNR 19.18 | white 5.39
+step 2500 | fine opacity 0.9911 | region PSNR 18.82 | white 5.39
+4.919 steps/s | remaining training 2.682 h
+step 3000 | fine opacity 0.9831 | region PSNR 19.15 | white 5.39
+4.925 steps/s | remaining training 2.651 h
+step 3500 | fine opacity 0.9859 | region PSNR 19.27 | white 5.39
+4.928 steps/s | remaining training 2.621 h
+step 4000 | fine opacity 0.9834 | region PSNR 19.82 | white 5.39
+4.933 steps/s | remaining training 2.590 h
+step 4500 | fine opacity 0.9854 | region PSNR 19.65 | white 5.39
+4.942 steps/s | remaining training 2.558 h
+step 5000 | fine opacity 0.9844 | region PSNR 19.68 | white 5.39
+4.967 steps/s | remaining training 2.516 h
+step 5500 | fine opacity 0.9832 | region PSNR 19.90 | white 5.39
+4.985 steps/s | remaining training 2.480 h
+step 6000 | fine opacity 0.9854 | region PSNR 19.44 | white 5.39
+4.993 steps/s | remaining training 2.448 h
+step 6000 | fine opacity 0.9854 | region PSNR 19.44 | white 5.39
+step 6500 | fine opacity 0.9900 | region PSNR 20.10 | white 5.39
+5.611 steps/s | remaining training 2.154 h
+step 7000 | fine opacity 0.9878 | region PSNR 20.78 | white 5.39
+5.453 steps/s | remaining training 2.190 h
+step 7500 | fine opacity 0.9850 | region PSNR 20.66 | white 5.39
+5.334 steps/s | remaining training 2.213 h
+step 8000 | fine opacity 0.9859 | region PSNR 20.69 | white 5.39
+5.254 steps/s | remaining training 2.220 h
+step 8500 | fine opacity 0.9853 | region PSNR 20.93 | white 5.39
+5.204 steps/s | remaining training 2.215 h
+step 9000 | fine opacity 0.9877 | region PSNR 21.31 | white 5.39
+5.176 steps/s | remaining training 2.201 h
+step 9500 | fine opacity 0.9868 | region PSNR 20.97 | white 5.39
+5.157 steps/s | remaining training 2.181 h
+step 10000 | fine opacity 0.9858 | region PSNR 21.01 | white 5.39
+5.143 steps/s | remaining training 2.160 h

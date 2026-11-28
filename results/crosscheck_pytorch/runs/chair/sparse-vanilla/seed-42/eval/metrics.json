@@ -1,0 +1,422 @@
+{
+  "scene": "chair",
+  "seed": 42,
+  "protocol": "sparse-vanilla",
+  "run_id": "5017ddcc76091a2ea6190e7f5458bbf4",
+  "version": 1,
+  "comparison": {
+    "version": 1,
+    "data_hash": "9c0224042d8d8060a2684ad70e6edfdf74f7b5acbd159aaa90142581c4e561e4",
+    "training_config": {
+      "backend": "recovery-pytorch-finite-softplus-v1",
+      "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+      "preset": "main",
+      "steps": 75000,
+      "batch_size": 512,
+      "model": {
+        "width": 256,
+        "depth": 8,
+        "pos_bands": 10,
+        "dir_bands": 4,
+        "coarse_samples": 64,
+        "fine_samples": 128,
+        "anneal_fraction": 0.5
+      },
+      "near_samples": 20,
+      "occ_weight": 0.01,
+      "lr": 5e-05,
+      "lr_final": 5e-05,
+      "downscale": 2,
+      "optimizer": "Adam",
+      "sampling": "uniform pixels",
+      "precision": "fp32-highest",
+      "prefix_config": {
+        "backend": "recovery-pytorch-finite-softplus-v1",
+        "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+        "preset": "main",
+        "steps": 50000,
+        "batch_size": 512,
+        "model": {
+          "width": 256,
+          "depth": 8,
+          "pos_bands": 10,
+          "dir_bands": 4,
+          "coarse_samples": 64,
+          "fine_samples": 128,
+          "anneal_fraction": 0.5
+        },
+        "near_samples": 20,
+        "occ_weight": 0.01,
+        "lr": 0.0005,
+        "lr_final": 5e-05,
+        "downscale": 2,
+        "optimizer": "Adam",
+        "sampling": "uniform pixels",
+        "precision": "fp32-highest"
+      },
+      "prefix_updates": 50000,
+      "schedule": "50k-exponential-then-25k-hold-v1"
+    },
+    "test_ids": [
+      "test/r_0.png",
+      "test/r_8.png",
+      "test/r_16.png",
+      "test/r_24.png",
+      "test/r_32.png",
+      "test/r_40.png",
+      "test/r_48.png",
+      "test/r_56.png",
+      "test/r_64.png",
+      "test/r_72.png",
+      "test/r_80.png",
+      "test/r_88.png",
+      "test/r_96.png",
+      "test/r_104.png",
+      "test/r_112.png",
+      "test/r_120.png",
+      "test/r_128.png",
+      "test/r_136.png",
+      "test/r_144.png",
+      "test/r_152.png",
+      "test/r_160.png",
+      "test/r_168.png",
+      "test/r_176.png",
+      "test/r_184.png",
+      "test/r_192.png"
+    ],
+    "width": 400,
+    "height": 400,
+    "near": 2.0,
+    "far": 6.0,
+    "white_background": true,
+    "render": "fine deterministic fp32",
+    "psnr": "sRGB [0,1], mean per-view dB, MSE floor 1e-12",
+    "ssim": "sRGB [0,1], RGB mean, 7x7 uniform valid windows, sample covariance, K1=.01 K2=.03",
+    "lpips": "AlexNet v0.1, lpips 0.1.4, sRGB mapped to [-1,1]",
+    "foreground": "Blender alpha resized with Lanczos, >=128/255; unavailable for RGB captures",
+    "depth": "camera-axis z, residual transmittance at far, PNG16 black=near white=far",
+    "lpips_weights_sha256": "913e6288d265ca661f26fe0426b840bc69bafcf9fcda0fb2c99586891562ea9e",
+    "target_hash": "68cb2a65c1c6c42e5f0d9e35da1e963a8040713693cfc8207d28b61654616b13"
+  },
+  "comparison_hash": "bb2f4e6e9ececfb0041758aa3ec55fbb399fceb70757dab60d1f561b8ee60617",
+  "frames": [
+    {
+      "frame": "test/r_0.png",
+      "psnr": 26.981564126162503,
+      "ssim": 0.936615075251051,
+      "lpips": 0.09959841519594193,
+      "white_psnr": 16.93917004434924,
+      "foreground_psnr": 18.869874857975205,
+      "foreground_opacity": 0.9874183535575867,
+      "white_foreground_psnr": 8.476071509587973,
+      "artifacts": {
+        "rgb": "view-000-rgb.png",
+        "target": "view-000-target.png",
+        "depth": "view-000-depth.png",
+        "opacity": "view-000-opacity.png"
+      }
+    },
+    {
+      "frame": "test/r_8.png",
+      "psnr": 25.40169727321929,
+      "ssim": 0.9097226353876967,
+      "lpips": 0.11751101911067963,
+      "white_psnr": 15.405484438211827,
+      "foreground_psnr": 17.892341017232958,
+      "foreground_opacity": 0.9871528744697571,
+      "white_foreground_psnr": 7.644116046620707
+    },
+    {
+      "frame": "test/r_16.png",
+      "psnr": 25.651913683081467,
+      "ssim": 0.9202314818305639,
+      "lpips": 0.08989161252975464,
+      "white_psnr": 14.026673223598436,
+      "foreground_psnr": 18.465152523913574,
+      "foreground_opacity": 0.9865167140960693,
+      "white_foreground_psnr": 6.377747172541714
+    },
+    {
+      "frame": "test/r_24.png",
+      "psnr": 30.411833555624174,
+      "ssim": 0.9589012153586554,
+      "lpips": 0.03500862047076225,
+      "white_psnr": 13.38581446667294,
+      "foreground_psnr": 23.617448093725844,
+      "foreground_opacity": 0.9890184998512268,
+      "white_foreground_psnr": 6.0366594341907405
+    },
+    {
+      "frame": "test/r_32.png",
+      "psnr": 30.07009327877833,
+      "ssim": 0.9507132805467813,
+      "lpips": 0.04538581147789955,
+      "white_psnr": 12.472684873216263,
+      "foreground_psnr": 23.784800143210845,
+      "foreground_opacity": 0.9830077886581421,
+      "white_foreground_psnr": 6.094563768353014
+    },
+    {
+      "frame": "test/r_40.png",
+      "psnr": 25.399000985638665,
+      "ssim": 0.8975721877146449,
+      "lpips": 0.09941858053207397,
+      "white_psnr": 11.940345714961003,
+      "foreground_psnr": 19.553132990991514,
+      "foreground_opacity": 0.9669559001922607,
+      "white_foreground_psnr": 5.972602089012289
+    },
+    {
+      "frame": "test/r_48.png",
+      "psnr": 26.893612256656148,
+      "ssim": 0.9179302170502472,
+      "lpips": 0.07122110575437546,
+      "white_psnr": 11.991347859132562,
+      "foreground_psnr": 21.052441179480127,
+      "foreground_opacity": 0.9509650468826294,
+      "white_foreground_psnr": 5.999044215298161
+    },
+    {
+      "frame": "test/r_56.png",
+      "psnr": 24.02410092433962,
+      "ssim": 0.8797978948624658,
+      "lpips": 0.10249590873718262,
+      "white_psnr": 12.636241589115544,
+      "foreground_psnr": 17.9945524930759,
+      "foreground_opacity": 0.9501254558563232,
+      "white_foreground_psnr": 6.347989262153795
+    },
+    {
+      "frame": "test/r_64.png",
+      "psnr": 22.29452036574895,
+      "ssim": 0.8515097771319108,
+      "lpips": 0.14115525782108307,
+      "white_psnr": 14.017977935581898,
+      "foreground_psnr": 15.864050858716794,
+      "foreground_opacity": 0.9605603814125061,
+      "white_foreground_psnr": 7.316083491685067
+    },
+    {
+      "frame": "test/r_72.png",
+      "psnr": 21.308330647412422,
+      "ssim": 0.8570707920476673,
+      "lpips": 0.140866219997406,
+      "white_psnr": 15.77256266244904,
+      "foreground_psnr": 13.821747009422918,
+      "foreground_opacity": 0.9707599878311157,
+      "white_foreground_psnr": 8.060615795791847
+    },
+    {
+      "frame": "test/r_80.png",
+      "psnr": 21.30549409164417,
+      "ssim": 0.8629940291760533,
+      "lpips": 0.13259388506412506,
+      "white_psnr": 16.905011266850455,
+      "foreground_psnr": 13.278769730316998,
+      "foreground_opacity": 0.9738487005233765,
+      "white_foreground_psnr": 8.637795405564013
+    },
+    {
+      "frame": "test/r_88.png",
+      "psnr": 23.059358385086135,
+      "ssim": 0.8726910815494018,
+      "lpips": 0.12867355346679688,
+      "white_psnr": 15.593710396521587,
+      "foreground_psnr": 16.513277803678967,
+      "foreground_opacity": 0.9737410545349121,
+      "white_foreground_psnr": 8.777341858680378
+    },
+    {
+      "frame": "test/r_96.png",
+      "psnr": 25.47340218961275,
+      "ssim": 0.8812072333477662,
+      "lpips": 0.14351487159729004,
+      "white_psnr": 14.695889666144915,
+      "foreground_psnr": 19.570696572277207,
+      "foreground_opacity": 0.9636573195457458,
+      "white_foreground_psnr": 8.615128154445905,
+      "artifacts": {
+        "rgb": "view-012-rgb.png",
+        "target": "view-012-target.png",
+        "depth": "view-012-depth.png",
+        "opacity": "view-012-opacity.png"
+      }
+    },
+    {
+      "frame": "test/r_104.png",
+      "psnr": 23.937729493632016,
+      "ssim": 0.8689805692637191,
+      "lpips": 0.15005677938461304,
+      "white_psnr": 14.317711478327643,
+      "foreground_psnr": 18.387393864402288,
+      "foreground_opacity": 0.9621872901916504,
+      "white_foreground_psnr": 8.277365703316715
+    },
+    {
+      "frame": "test/r_112.png",
+      "psnr": 24.053642485789183,
+      "ssim": 0.8730136743591352,
+      "lpips": 0.1377456933259964,
+      "white_psnr": 14.332540992899998,
+      "foreground_psnr": 18.032955982741157,
+      "foreground_opacity": 0.9739460349082947,
+      "white_foreground_psnr": 7.646823166371854
+    },
+    {
+      "frame": "test/r_120.png",
+      "psnr": 25.091162373105984,
+      "ssim": 0.9147314141579072,
+      "lpips": 0.08713651448488235,
+      "white_psnr": 14.639180932667653,
+      "foreground_psnr": 17.586742268966834,
+      "foreground_opacity": 0.9753744006156921,
+      "white_foreground_psnr": 6.504794452171533
+    },
+    {
+      "frame": "test/r_128.png",
+      "psnr": 29.444051876003275,
+      "ssim": 0.9543336969277021,
+      "lpips": 0.03474991396069527,
+      "white_psnr": 13.896572957054914,
+      "foreground_psnr": 22.571202141636185,
+      "foreground_opacity": 0.980523943901062,
+      "white_foreground_psnr": 6.296252285199836
+    },
+    {
+      "frame": "test/r_136.png",
+      "psnr": 26.54670262827226,
+      "ssim": 0.919309897394967,
+      "lpips": 0.07749920338392258,
+      "white_psnr": 12.818800084241266,
+      "foreground_psnr": 20.179975869650548,
+      "foreground_opacity": 0.9698433876037598,
+      "white_foreground_psnr": 6.19997093437969
+    },
+    {
+      "frame": "test/r_144.png",
+      "psnr": 26.825995050981394,
+      "ssim": 0.9191350776527409,
+      "lpips": 0.06836750358343124,
+      "white_psnr": 12.259533746715828,
+      "foreground_psnr": 20.906225684840294,
+      "foreground_opacity": 0.9546381831169128,
+      "white_foreground_psnr": 5.980944050939931
+    },
+    {
+      "frame": "test/r_152.png",
+      "psnr": 25.455258970466723,
+      "ssim": 0.8963372732660739,
+      "lpips": 0.08371885865926743,
+      "white_psnr": 12.163386299758079,
+      "foreground_psnr": 19.75387460799695,
+      "foreground_opacity": 0.9473732709884644,
+      "white_foreground_psnr": 6.117258213592023
+    },
+    {
+      "frame": "test/r_160.png",
+      "psnr": 23.020044986608774,
+      "ssim": 0.8567985842597348,
+      "lpips": 0.13725870847702026,
+      "white_psnr": 12.628367637152767,
+      "foreground_psnr": 17.25665001799939,
+      "foreground_opacity": 0.9581707119941711,
+      "white_foreground_psnr": 6.556932843202245
+    },
+    {
+      "frame": "test/r_168.png",
+      "psnr": 21.811096094927557,
+      "ssim": 0.8476983738711175,
+      "lpips": 0.15238067507743835,
+      "white_psnr": 13.486309937037595,
+      "foreground_psnr": 16.03443724403656,
+      "foreground_opacity": 0.9691205620765686,
+      "white_foreground_psnr": 6.957686356473368
+    },
+    {
+      "frame": "test/r_176.png",
+      "psnr": 21.690192673844358,
+      "ssim": 0.8579307805022142,
+      "lpips": 0.1570083647966385,
+      "white_psnr": 14.652985387226735,
+      "foreground_psnr": 15.356850129578598,
+      "foreground_opacity": 0.9700215458869934,
+      "white_foreground_psnr": 7.1547410800946265
+    },
+    {
+      "frame": "test/r_184.png",
+      "psnr": 22.30375504256771,
+      "ssim": 0.873914834352347,
+      "lpips": 0.1492646336555481,
+      "white_psnr": 15.224550027179305,
+      "foreground_psnr": 15.39579631596105,
+      "foreground_opacity": 0.9751256108283997,
+      "white_foreground_psnr": 7.493976749940194
+    },
+    {
+      "frame": "test/r_192.png",
+      "psnr": 24.78316080239764,
+      "ssim": 0.9172206873795109,
+      "lpips": 0.11330773681402206,
+      "white_psnr": 15.913954963702752,
+      "foreground_psnr": 17.609460865073473,
+      "foreground_opacity": 0.9828066825866699,
+      "white_foreground_psnr": 8.136985033641736,
+      "artifacts": {
+        "rgb": "view-024-rgb.png",
+        "target": "view-024-target.png",
+        "depth": "view-024-depth.png",
+        "opacity": "view-024-opacity.png"
+      }
+    }
+  ],
+  "mean": {
+    "foreground_opacity": 0.9705143880844116,
+    "foreground_psnr": 18.373994010676086,
+    "lpips": 0.10783317789435387,
+    "psnr": 24.92950856966406,
+    "ssim": 0.895854470585683,
+    "white_foreground_psnr": 7.107179562929974,
+    "white_psnr": 14.08467234323081
+  },
+  "model_sha256": "6280b35e68ce0d91240b2736964e346082a88693b060b304dd7cedf9c99cab9c",
+  "test_seconds": 603.5704649399995,
+  "train_views": 8,
+  "training_views": {
+    "frames": [
+      {
+        "frame": "train/r_26.png",
+        "psnr": 30.82189217331809
+      },
+      {
+        "frame": "train/r_86.png",
+        "psnr": 35.16835168560321
+      },
+      {
+        "frame": "train/r_2.png",
+        "psnr": 32.46007215249943
+      },
+      {
+        "frame": "train/r_55.png",
+        "psnr": 31.522599722696466
+      },
+      {
+        "frame": "train/r_75.png",
+        "psnr": 30.761449570366374
+      },
+      {
+        "frame": "train/r_93.png",
+        "psnr": 34.14046346732418
+      },
+      {
+        "frame": "train/r_16.png",
+        "psnr": 33.58550040399456
+      },
+      {
+        "frame": "train/r_73.png",
+        "psnr": 34.551553784490416
+      }
+    ],
+    "mean_psnr": 32.87648537003659,
+    "at_least_30_db": true
+  }
+}

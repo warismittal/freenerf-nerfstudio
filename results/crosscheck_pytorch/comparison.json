@@ -1,0 +1,247 @@
+{
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 42,
+  "confidence": 0.95,
+  "scenes": [
+    {
+      "scene": "personal",
+      "comparison_hash": "2c7f7d983bd7eabc168279d25efd7aa9aea7b19a4af3e28400e8c57a5d7e53b0",
+      "comparison": {
+        "version": 1,
+        "data_hash": "d39c6ff67262904660cf715ea3ba6cdbd17ae3a0cf07a1b83a917cbb50dbe8ae",
+        "training_config": {
+          "backend": "recovery-pytorch-finite-softplus-v1",
+          "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+          "preset": "main",
+          "steps": 75000,
+          "batch_size": 512,
+          "model": {
+            "width": 256,
+            "depth": 8,
+            "pos_bands": 10,
+            "dir_bands": 4,
+            "coarse_samples": 64,
+            "fine_samples": 128,
+            "anneal_fraction": 0.5
+          },
+          "near_samples": 20,
+          "occ_weight": 0.01,
+          "lr": 5e-05,
+          "lr_final": 5e-05,
+          "downscale": 4,
+          "optimizer": "Adam",
+          "sampling": "uniform pixels",
+          "precision": "fp32-highest",
+          "prefix_config": {
+            "backend": "recovery-pytorch-finite-softplus-v1",
+            "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+            "preset": "main",
+            "steps": 50000,
+            "batch_size": 512,
+            "model": {
+              "width": 256,
+              "depth": 8,
+              "pos_bands": 10,
+              "dir_bands": 4,
+              "coarse_samples": 64,
+              "fine_samples": 128,
+              "anneal_fraction": 0.5
+            },
+            "near_samples": 20,
+            "occ_weight": 0.01,
+            "lr": 0.0005,
+            "lr_final": 5e-05,
+            "downscale": 4,
+            "optimizer": "Adam",
+            "sampling": "uniform pixels",
+            "precision": "fp32-highest"
+          },
+          "prefix_updates": 50000,
+          "schedule": "50k-exponential-then-25k-hold-v1"
+        },
+        "test_ids": [
+          "images/view_003.jpg",
+          "images/view_012.jpg",
+          "images/view_026.jpg",
+          "images/view_040.jpg",
+          "images/view_041.jpg",
+          "images/view_045.jpg",
+          "images/view_047.jpg",
+          "images/view_048.jpg",
+          "images/view_051.jpg",
+          "images/view_053.jpg",
+          "images/view_069.jpg",
+          "images/view_075.jpg"
+        ],
+        "width": 240,
+        "height": 320,
+        "near": 2.5871214644903153,
+        "far": 7.788821238818515,
+        "white_background": false,
+        "render": "fine deterministic fp32",
+        "psnr": "sRGB [0,1], mean per-view dB, MSE floor 1e-12",
+        "ssim": "sRGB [0,1], RGB mean, 7x7 uniform valid windows, sample covariance, K1=.01 K2=.03",
+        "lpips": "AlexNet v0.1, lpips 0.1.4, sRGB mapped to [-1,1]",
+        "foreground": "Blender alpha resized with Lanczos, >=128/255; unavailable for RGB captures",
+        "depth": "camera-axis z, residual transmittance at far, PNG16 black=near white=far",
+        "lpips_weights_sha256": "913e6288d265ca661f26fe0426b840bc69bafcf9fcda0fb2c99586891562ea9e",
+        "target_hash": "fffaab1c3dbd9c93b54f014da77da9defa4f145e541c934bb886bd0a0bf2c176"
+      },
+      "train_views": {
+        "dense-vanilla": 64,
+        "sparse-vanilla": 8,
+        "sparse-regularized": 8
+      },
+      "test_frames": [
+        "images/view_003.jpg",
+        "images/view_012.jpg",
+        "images/view_026.jpg",
+        "images/view_040.jpg",
+        "images/view_041.jpg",
+        "images/view_045.jpg",
+        "images/view_047.jpg",
+        "images/view_048.jpg",
+        "images/view_051.jpg",
+        "images/view_053.jpg",
+        "images/view_069.jpg",
+        "images/view_075.jpg"
+      ],
+      "seeds": [
+        42
+      ],
+      "arms": {
+        "dense-vanilla": {
+          "psnr": {
+            "mean": 20.045000132647754,
+            "ci95": [
+              18.231690918080304,
+              21.678083530830428
+            ]
+          },
+          "ssim": {
+            "mean": 0.6602352170557678,
+            "ci95": [
+              0.5924314372868302,
+              0.7192452777010515
+            ]
+          },
+          "lpips": {
+            "mean": 0.3683898486196995,
+            "ci95": [
+              0.31231757116814457,
+              0.42918087011203165
+            ]
+          }
+        },
+        "sparse-vanilla": {
+          "psnr": {
+            "mean": 16.43328556399188,
+            "ci95": [
+              15.446305906343454,
+              17.525916437490153
+            ]
+          },
+          "ssim": {
+            "mean": 0.5245094552373454,
+            "ci95": [
+              0.46643904467420566,
+              0.5827829106795066
+            ]
+          },
+          "lpips": {
+            "mean": 0.4731808925668399,
+            "ci95": [
+              0.42287535505990187,
+              0.5183860911056399
+            ]
+          }
+        },
+        "sparse-regularized": {
+          "psnr": {
+            "mean": 16.52166862216794,
+            "ci95": [
+              15.36907625845811,
+              17.82997797893368
+            ]
+          },
+          "ssim": {
+            "mean": 0.5119208149221749,
+            "ci95": [
+              0.4678127672750351,
+              0.5618334085510178
+            ]
+          },
+          "lpips": {
+            "mean": 0.5183091312646866,
+            "ci95": [
+              0.473121722911795,
+              0.5547129828482866
+            ]
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "arm": "dense-vanilla",
+          "psnr": 20.045000132647754,
+          "ssim": 0.6602352170557678,
+          "lpips": 0.3683898486196995
+        },
+        {
+          "seed": 42,
+          "arm": "sparse-vanilla",
+          "psnr": 16.43328556399188,
+          "ssim": 0.5245094552373454,
+          "lpips": 0.4731808925668399
+        },
+        {
+          "seed": 42,
+          "arm": "sparse-regularized",
+          "psnr": 16.52166862216794,
+          "ssim": 0.5119208149221749,
+          "lpips": 0.5183091312646866
+        }
+      ],
+      "paired": {
+        "psnr": {
+          "gap": 3.6117145686558736,
+          "gap_ci95": [
+            2.2237023499019752,
+            4.983006557800682
+          ],
+          "gain": 0.08838305817605985,
+          "gain_ci95": [
+            -0.19973983309723917,
+            0.4186911880873903
+          ],
+          "recovery_pct": 2.4471219000274504,
+          "recovery_pct_ci95": [
+            -6.161088187385165,
+            13.138154972397246
+          ],
+          "withheld_reason": null
+        },
+        "lpips": {
+          "gap": 0.1047910439471404,
+          "gap_ci95": [
+            0.06184269183625776,
+            0.1464075791959961
+          ],
+          "gain": -0.04512823869784671,
+          "gain_ci95": [
+            -0.0808871095379194,
+            -0.011592740689714772
+          ],
+          "recovery_pct": -43.06497673657177,
+          "recovery_pct_ci95": [
+            -77.10101403705669,
+            -13.017499788912142
+          ],
+          "withheld_reason": null
+        }
+      },
+      "uncertainty": "paired test views conditional on this one seed"
+    }
+  ]
+}

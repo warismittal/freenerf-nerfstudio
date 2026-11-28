@@ -9,7 +9,7 @@ CVPR 2023), inside **nerfstudio**, and measure how much of the 100-to-8-view gap
 rho = (PSNR_reg@8 - PSNR_vanilla@8) / (PSNR_vanilla@dense - PSNR_vanilla@8)        (0 = no recovery, 1 = gap closed)
 ```
 
-Author: **Waris (1024170155)**, Thapar Institute of Engineering and Technology. Supervisor: Dr. Shailendra Tiwari.
+Authors: **Waris (1024170155)** and **Tanishq (1024170156)**, Thapar Institute of Engineering and Technology. Supervisor: Dr. Shailendra Tiwari.
 
 ## Reproduce the main table (one command)
 ```bash
@@ -74,9 +74,42 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 "real" is our cubes capture (77 photos, 54 posed by COLMAP); its all-view reference did not fit the GPU budget. Our first capture (laptop on a desk, `results/real_v1_laptop/`): vanilla 11.17 dB, FreeNeRF 12.65 dB, all 48 views 18.10 dB, ρ = 0.21. "(no gap)" marks scenes where the 100-view reference is less than the pre-declared gap above the 8-view model, so ρ is reported but not used as evidence. Chair and Drums collapsed to an empty field in every arm (report, Section 5). E is RegNeRF's depth-smoothness prior, run as a comparator.
 <!-- /MAIN_TABLE -->
 
-### Cross-check: independent PyTorch implementation
+### Cross-check: independent PyTorch implementation (Tanishq)
+`crosscheck_pytorch/` is a separate plain-PyTorch NeRF written by Tanishq (no nerfstudio). Its Kaggle runs used the same
+DietNeRF 8-view split and 25 test views as the main table, softplus density, 512 rays per step, 75,000 steps
+(50k exponential decay + 25k hold), the frequency mask fully open at 50% of training and the occlusion penalty
+(λ = 0.01, M = 20), seed 42, one Tesla T4 per run. Everything those runs wrote is committed under
+`results/crosscheck_pytorch/`: per-run config and hardware (`runs/<scene>/<arm>/seed-42/run.json`), training logs
+(`training.log`, `training.jsonl`), per-view test metrics and renders (`eval/`), split manifests, the paired bootstrap
+(`comparison.json`) and orbit videos. `python scripts/crosscheck_table.py` (also run by `run_all.sh`) rebuilds this table
+from those files:
 
-`results/crosscheck_pytorch/lego_s42/` holds Lego renders from our separate plain-PyTorch NeRF, written by Waris and Tanishq (frequency mask only, own 8-view subset, 75k steps, seed 42): three orbit videos, `side_by_side.mp4` (8-view vanilla | 8-view annealed | 100-view) and `comparison.png`. It uses a different split and budget, so its scores are not mixed into the tables above; it checks that the qualitative effect (fewer floaters) appears in a second code base.
+Independent PyTorch implementation, 75,000 steps x 512 rays, seed 42 (fixed), one T4 per run.
+
+| Scene | Arm | Train views | Test views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
+|---|---|---|---|---|---|---|---|
+| Lego | dense vanilla | - | - | not in this repository | | | |
+| Lego | 8-view vanilla | 8 | 25 | 25.62 | 0.894 | 0.079 | 32.53 |
+| Lego | 8-view FreeNeRF | 8 | 25 | 25.35 | 0.883 | 0.081 | 30.29 |
+| Chair | dense vanilla | 100 | 25 | 31.71 | 0.964 | 0.036 | - |
+| Chair | 8-view vanilla | 8 | 25 | 24.93 | 0.896 | 0.108 | 32.88 |
+| Chair | 8-view FreeNeRF | - | - | not in this repository | | | |
+| Cubes (own) | dense vanilla | 64 | 12 | 20.05 | 0.660 | 0.368 | - |
+| Cubes (own) | 8-view vanilla | 8 | 12 | 16.43 | 0.525 | 0.473 | 34.43 |
+| Cubes (own) | 8-view FreeNeRF | 8 | 12 | 16.52 | 0.512 | 0.518 | 31.12 |
+
+Paired bootstrap on Cubes (own) (10000 resamples, seed 42): FreeNeRF gain +0.09 dB [-0.20, +0.42], gap recovery 2.4% [-6.2, 13.1].
+
+Lego's all-view reference run of this implementation is not among the committed logs, so no Lego gap is reported here.
+Chair's 8-view FreeNeRF run of this implementation was not completed.
+
+These runs were trained with the revision of the trainer recorded in each `run.json` (`backend:
+recovery-pytorch-finite-softplus-v1`); that revision adds softplus density, a finite last sample interval and the
+occlusion term to the code in `crosscheck_pytorch/` and is not in this folder yet. Because the budget and trainer
+differ, these scores are kept out of the main table. They matter for two findings: the PyTorch implementation trains
+Chair (24.93 dB at 8 views), so the nerfstudio Chair collapse is a configuration failure rather than a property of the
+scene; and with 75k steps, FreeNeRF does not improve 8-view PSNR on Lego (−0.27 dB) or our cubes (+0.09 dB, interval
+includes zero), consistent with the small 8-view effect in the main table.
 
 ## What was implemented and what was reused
 | Implemented here | Reused |
@@ -96,15 +129,24 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 - J. L. Schönberger, J.-M. Frahm, *COLMAP*, CVPR 2016. https://colmap.github.io
 
 ## Contributions and AI declaration
-Waris (1024170155) and Tanishq (1024170156) contributed equally: problem framing and proposal, the module-by-module
-mapping and explanation flowcharts, choice of regulariser and protocol, capture of both real scenes, the independent
-plain-PyTorch implementation in `crosscheck_pytorch/` (written on Tanishq's machine, with its CLI and demo), debugging,
-analysis, and drafting of the report and slides.
+Both of us contributed equally and take joint responsibility for every claim in the report.
 
-We used an AI assistant (Claude, Anthropic) to write the nerfstudio method and evaluation code from our design, to run
-and monitor the Kaggle training jobs on our account, and to help draft and typeset the report and slides. The
-`crosscheck_pytorch/` implementation was written by us with help from an AI coding assistant (Codex). We reviewed all
-code and results; every number is generated from the committed run logs.
+- **Waris (1024170155)** framed the problem, wrote the proposal and drew the module-by-module design that the nerfstudio
+  implementation follows (the five arms, the split protocol, the hypotheses and controls); set up and ran the nerfstudio
+  experiments on Kaggle; registered the two self-captured scenes with COLMAP; and carried out the analysis behind the
+  tables and figures.
+- **Tanishq (1024170156)** wrote the independent plain-PyTorch NeRF in `crosscheck_pytorch/` (data preparation, model,
+  training loop, evaluation, video rendering and tests); diagnosed its early blank-render failure; ran its 75k-step Lego,
+  Chair and cubes experiments; and produced the cross-check figure and videos.
+- **Together** we chose FreeNeRF and the evaluation protocol, photographed both real scenes, reviewed each other's code,
+  and prepared the report and slides.
+
+**AI declaration.** We used Claude (Anthropic) as a coding and writing assistant. Working from our design documents, it
+wrote most of the nerfstudio method, evaluation and plotting code in this repository and launched and monitored the
+Kaggle jobs on our account; we specified each module, reviewed the code and decided which runs to make next. Tanishq used
+Codex (OpenAI) while writing the PyTorch implementation. Claude also helped draft and typeset the report and slides from
+our analysis. The research question, hypotheses, protocol, captured data and conclusions are our own. Every number is
+generated from the committed run logs; none was typed by hand.
 
 ## Repository map
 ```

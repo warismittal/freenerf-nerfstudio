@@ -1,0 +1,76 @@
+{
+  "scene": "personal",
+  "data_hash": "d39c6ff67262904660cf715ea3ba6cdbd17ae3a0cf07a1b83a917cbb50dbe8ae",
+  "training_config": {
+    "backend": "recovery-pytorch-finite-softplus-v1",
+    "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+    "preset": "main",
+    "steps": 75000,
+    "batch_size": 512,
+    "model": {
+      "width": 256,
+      "depth": 8,
+      "pos_bands": 10,
+      "dir_bands": 4,
+      "coarse_samples": 64,
+      "fine_samples": 128,
+      "anneal_fraction": 0.5
+    },
+    "near_samples": 20,
+    "occ_weight": 0.01,
+    "lr": 5e-05,
+    "lr_final": 5e-05,
+    "downscale": 4,
+    "optimizer": "Adam",
+    "sampling": "uniform pixels",
+    "precision": "fp32-highest",
+    "prefix_config": {
+      "backend": "recovery-pytorch-finite-softplus-v1",
+      "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+      "preset": "main",
+      "steps": 50000,
+      "batch_size": 512,
+      "model": {
+        "width": 256,
+        "depth": 8,
+        "pos_bands": 10,
+        "dir_bands": 4,
+        "coarse_samples": 64,
+        "fine_samples": 128,
+        "anneal_fraction": 0.5
+      },
+      "near_samples": 20,
+      "occ_weight": 0.01,
+      "lr": 0.0005,
+      "lr_final": 5e-05,
+      "downscale": 4,
+      "optimizer": "Adam",
+      "sampling": "uniform pixels",
+      "precision": "fp32-highest"
+    },
+    "prefix_updates": 50000,
+    "schedule": "50k-exponential-then-25k-hold-v1"
+  },
+  "protocol": "sparse-vanilla",
+  "seed": 42,
+  "train_views": 8,
+  "downscale": 4,
+  "run_id": "67c0c6cfee9e1a6662048beec06c7d54",
+  "device_type": "cuda",
+  "hardware": "Tesla T4",
+  "torch_version": "2.11.0+cu130",
+  "cuda_runtime": "13.0",
+  "camera_check": {
+    "center_t_min": 3.525439739227295,
+    "center_t_max": 4.304355144500732,
+    "max_centerline_distance": 0.7105725407600403,
+    "near": 2.5871214644903153,
+    "far": 7.788821238818515
+  },
+  "diagnostic_view": null,
+  "lineage": {
+    "parent_run_id": "50aaf67f3ca74053a65beedfa5eb2fda",
+    "parent_checkpoint_sha256": "282d72d8af5903ab76a570c41677f277601f3ad6e710fe43b0fbf1958fb4602e",
+    "parent_step": 50000
+  }
+}

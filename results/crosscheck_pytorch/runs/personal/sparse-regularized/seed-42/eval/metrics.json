@@ -1,0 +1,240 @@
+{
+  "scene": "personal",
+  "seed": 42,
+  "protocol": "sparse-regularized",
+  "run_id": "9caafdf241690a753e30f9b803abbb75",
+  "version": 1,
+  "comparison": {
+    "version": 1,
+    "data_hash": "d39c6ff67262904660cf715ea3ba6cdbd17ae3a0cf07a1b83a917cbb50dbe8ae",
+    "training_config": {
+      "backend": "recovery-pytorch-finite-softplus-v1",
+      "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+      "preset": "main",
+      "steps": 75000,
+      "batch_size": 512,
+      "model": {
+        "width": 256,
+        "depth": 8,
+        "pos_bands": 10,
+        "dir_bands": 4,
+        "coarse_samples": 64,
+        "fine_samples": 128,
+        "anneal_fraction": 0.5
+      },
+      "near_samples": 20,
+      "occ_weight": 0.01,
+      "lr": 5e-05,
+      "lr_final": 5e-05,
+      "downscale": 4,
+      "optimizer": "Adam",
+      "sampling": "uniform pixels",
+      "precision": "fp32-highest",
+      "prefix_config": {
+        "backend": "recovery-pytorch-finite-softplus-v1",
+        "implementation_hash": "4b85a7f9d5836739fb562c5fb3ff25fa68b063073bbea539e38ed1130f088eb5",
+        "preset": "main",
+        "steps": 50000,
+        "batch_size": 512,
+        "model": {
+          "width": 256,
+          "depth": 8,
+          "pos_bands": 10,
+          "dir_bands": 4,
+          "coarse_samples": 64,
+          "fine_samples": 128,
+          "anneal_fraction": 0.5
+        },
+        "near_samples": 20,
+        "occ_weight": 0.01,
+        "lr": 0.0005,
+        "lr_final": 5e-05,
+        "downscale": 4,
+        "optimizer": "Adam",
+        "sampling": "uniform pixels",
+        "precision": "fp32-highest"
+      },
+      "prefix_updates": 50000,
+      "schedule": "50k-exponential-then-25k-hold-v1"
+    },
+    "test_ids": [
+      "images/view_003.jpg",
+      "images/view_012.jpg",
+      "images/view_026.jpg",
+      "images/view_040.jpg",
+      "images/view_041.jpg",
+      "images/view_045.jpg",
+      "images/view_047.jpg",
+      "images/view_048.jpg",
+      "images/view_051.jpg",
+      "images/view_053.jpg",
+      "images/view_069.jpg",
+      "images/view_075.jpg"
+    ],
+    "width": 240,
+    "height": 320,
+    "near": 2.5871214644903153,
+    "far": 7.788821238818515,
+    "white_background": false,
+    "render": "fine deterministic fp32",
+    "psnr": "sRGB [0,1], mean per-view dB, MSE floor 1e-12",
+    "ssim": "sRGB [0,1], RGB mean, 7x7 uniform valid windows, sample covariance, K1=.01 K2=.03",
+    "lpips": "AlexNet v0.1, lpips 0.1.4, sRGB mapped to [-1,1]",
+    "foreground": "Blender alpha resized with Lanczos, >=128/255; unavailable for RGB captures",
+    "depth": "camera-axis z, residual transmittance at far, PNG16 black=near white=far",
+    "lpips_weights_sha256": "913e6288d265ca661f26fe0426b840bc69bafcf9fcda0fb2c99586891562ea9e",
+    "target_hash": "fffaab1c3dbd9c93b54f014da77da9defa4f145e541c934bb886bd0a0bf2c176"
+  },
+  "comparison_hash": "2c7f7d983bd7eabc168279d25efd7aa9aea7b19a4af3e28400e8c57a5d7e53b0",
+  "frames": [
+    {
+      "frame": "images/view_003.jpg",
+      "psnr": 14.586714032334246,
+      "ssim": 0.42530351173720393,
+      "lpips": 0.509651780128479,
+      "white_psnr": 5.386309735577557,
+      "artifacts": {
+        "rgb": "view-000-rgb.png",
+        "target": "view-000-target.png",
+        "depth": "view-000-depth.png",
+        "opacity": "view-000-opacity.png"
+      }
+    },
+    {
+      "frame": "images/view_012.jpg",
+      "psnr": 12.84550315958345,
+      "ssim": 0.3944223394619018,
+      "lpips": 0.5721792578697205,
+      "white_psnr": 5.282369172186511
+    },
+    {
+      "frame": "images/view_026.jpg",
+      "psnr": 19.32162245657046,
+      "ssim": 0.6486189916399747,
+      "lpips": 0.3953275680541992,
+      "white_psnr": 5.7040339690248025
+    },
+    {
+      "frame": "images/view_040.jpg",
+      "psnr": 17.275757192652083,
+      "ssim": 0.5513185787804941,
+      "lpips": 0.5312937498092651,
+      "white_psnr": 5.080826232737341
+    },
+    {
+      "frame": "images/view_041.jpg",
+      "psnr": 15.246132746748556,
+      "ssim": 0.4797261871322297,
+      "lpips": 0.5849124789237976,
+      "white_psnr": 5.58959526201286
+    },
+    {
+      "frame": "images/view_045.jpg",
+      "psnr": 17.625185562626747,
+      "ssim": 0.5418039824008692,
+      "lpips": 0.5105247497558594,
+      "white_psnr": 5.611825377287394
+    },
+    {
+      "frame": "images/view_047.jpg",
+      "psnr": 16.56922076940019,
+      "ssim": 0.4490845074859033,
+      "lpips": 0.5829888582229614,
+      "white_psnr": 5.121208836468952,
+      "artifacts": {
+        "rgb": "view-006-rgb.png",
+        "target": "view-006-target.png",
+        "depth": "view-006-depth.png",
+        "opacity": "view-006-opacity.png"
+      }
+    },
+    {
+      "frame": "images/view_048.jpg",
+      "psnr": 16.332343132096,
+      "ssim": 0.4981718774833802,
+      "lpips": 0.5675452351570129,
+      "white_psnr": 4.627518285632392
+    },
+    {
+      "frame": "images/view_051.jpg",
+      "psnr": 14.696224445580345,
+      "ssim": 0.4424109825567744,
+      "lpips": 0.5266681909561157,
+      "white_psnr": 4.2208243659283005
+    },
+    {
+      "frame": "images/view_053.jpg",
+      "psnr": 15.84224979504228,
+      "ssim": 0.5175883117098431,
+      "lpips": 0.5717840194702148,
+      "white_psnr": 4.706932182643361
+    },
+    {
+      "frame": "images/view_069.jpg",
+      "psnr": 16.42105416294953,
+      "ssim": 0.5068820763038759,
+      "lpips": 0.5288795232772827,
+      "white_psnr": 5.435903236139447
+    },
+    {
+      "frame": "images/view_075.jpg",
+      "psnr": 21.498016010431375,
+      "ssim": 0.687718432373649,
+      "lpips": 0.33795416355133057,
+      "white_psnr": 4.337517712795713,
+      "artifacts": {
+        "rgb": "view-011-rgb.png",
+        "target": "view-011-target.png",
+        "depth": "view-011-depth.png",
+        "opacity": "view-011-opacity.png"
+      }
+    }
+  ],
+  "mean": {
+    "lpips": 0.5183091312646866,
+    "psnr": 16.521668622167937,
+    "ssim": 0.511920814922175,
+    "white_psnr": 5.0920720307028855
+  },
+  "model_sha256": "562662d5c22a1964a7c53f3d568e43e1c44b62e8779a0e1000121b80a18ad9dc",
+  "test_seconds": 112.45160280299751,
+  "train_views": 8,
+  "training_views": {
+    "frames": [
+      {
+        "frame": "images/view_002.jpg",
+        "psnr": 30.39772428469687
+      },
+      {
+        "frame": "images/view_005.jpg",
+        "psnr": 31.823974332339475
+      },
+      {
+        "frame": "images/view_008.jpg",
+        "psnr": 31.94477406680296
+      },
+      {
+        "frame": "images/view_015.jpg",
+        "psnr": 30.749781942311113
+      },
+      {
+        "frame": "images/view_027.jpg",
+        "psnr": 30.80812828249128
+      },
+      {
+        "frame": "images/view_043.jpg",
+        "psnr": 30.910150330310916
+      },
+      {
+        "frame": "images/view_071.jpg",
+        "psnr": 31.127542381451402
+      },
+      {
+        "frame": "images/view_076.jpg",
+        "psnr": 31.192232238195935
+      }
+    ],
+    "mean_psnr": 31.119288482324993,
+    "at_least_30_db": true
+  }
+}
