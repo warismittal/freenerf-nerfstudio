@@ -1,67 +1,108 @@
-# Sparse-View NeRF with a Regularisation Prior (UCS532, Topic 16)
+# Sparse-View NeRF with FreeNeRF
 
-**Problem.** NeRF trained on 8 input views instead of 100 collapses: it reproduces its training images but novel views fill
-with floaters. We implement one published regulariser, **FreeNeRF** (frequency annealing + occlusion penalty, Yang et al.,
-CVPR 2023), inside **nerfstudio**, and measure how much of the 100-to-8-view gap it recovers on two NeRF-synthetic scenes
-(Lego, Chair) and one self-captured scene, against vanilla NeRF. Headline number, the gap-recovery ratio:
+**How much of the 100-to-8-view quality gap does a frequency prior recover?**
+UCS532 Computer Vision, Open Challenge, Topic 16 · Thapar Institute of Engineering and Technology (Deemed to be University), Patiala
 
-```
-rho = (PSNR_reg@8 - PSNR_vanilla@8) / (PSNR_vanilla@dense - PSNR_vanilla@8)        (0 = no recovery, 1 = gap closed)
-```
+**Waris** (1024170155) and **Tanishq** (1024170156) · Supervisor: **Dr. Shailendra Tiwari**
 
-Authors: **Waris (1024170155)** and **Tanishq (1024170156)**, Thapar Institute of Engineering and Technology. Supervisor: Dr. Shailendra Tiwari.
+![One held-out Lego view: ground truth, vanilla NeRF and FreeNeRF at 4 and 8 input views](report/figures/teaser.png)
 
-## Reproduce the results (one command)
+A Neural Radiance Field (NeRF) trained on 100 photos of an object renders sharp images from new viewpoints. Trained on
+only 8 photos it fits those 8 images and fails in between. We implement **FreeNeRF** (Yang et al., CVPR 2023), which adds
+two small changes to vanilla NeRF, measure how much of the 100-to-8-view gap it recovers, and check the answer with two
+independent implementations, an ablation, a view sweep and two scenes we photographed ourselves.
+
+| Report | Slides | One command |
+|---|---|---|
+| [`docs/UCS532_P16_report.pdf`](docs/UCS532_P16_report.pdf) (CVPR two-column) | [`docs/UCS532_P16_slides.pptx`](docs/UCS532_P16_slides.pptx) (10 slides) | `bash run_all.sh --tables-only` |
+
+## Key results
+
+| Setting | Vanilla NeRF | FreeNeRF | All views | What it shows |
+|---|---|---|---|---|
+| Lego, **4 views** (A) | 9.69 dB | **18.90 dB** | 25.31 dB | FreeNeRF prevents the collapse: +9.20 dB, 59% of the gap recovered |
+| Lego, 8 views (A, 3 seeds) | 22.53 dB | 23.02 dB | 25.31 dB | small gain: ρ = 0.18, 95% interval [0.04, 0.30] |
+| Lego, 8 views (B, 75k updates) | 25.62 dB | 25.35 dB | 29.65 dB | with long training no gain: −6.6% of the gap |
+| Chair, 8 views (B) | 24.93 dB | stopped early | 31.71 dB | Chair trains in B (it collapsed in A) |
+| Desk (own photos, A) | 11.17 dB | 12.65 dB | 18.10 dB | FreeNeRF removes the "wall" in front of the camera |
+
+PSNR on held-out test views (higher is better). **A** = nerfstudio implementation, **B** = plain-PyTorch implementation.
+The pre-declared primary hypothesis (H2: ρ ≥ 0.30 with better LPIPS on Lego and Chair) is **refuted** in both
+implementations; the frequency mask, not the occlusion penalty, carries the gain. Full discussion: report, Sections 4–7.
+
+## Quick start
+
 ```bash
-# any machine, no GPU (~1 min): rebuild every reported table, figure and verdict from the committed run logs
-bash run_all.sh --setup-light && bash run_all.sh --tables-only
+git clone https://github.com/warismittal/freenerf-nerfstudio.git && cd freenerf-nerfstudio
 
-# full reproduction on Linux + NVIDIA GPU (Python >= 3.10, CUDA PyTorch)
-bash run_all.sh --setup        # PyTorch, nerfstudio, evaluation deps, this package, Implementation-B extras
-bash run_all.sh --check        # environment, GPU, data and result paths
-bash run_all.sh                # data -> manifests -> 22 runs (7,000 it x 4,096 rays, AMP) -> tables / figures / verdict
-bash run_all.sh --test         # unit + integration tests of both implementations
+# Any machine, no GPU (about 1 minute): rebuild every table, figure and report number from the committed logs
+bash run_all.sh --setup-light
+bash run_all.sh --tables-only
+
+# Full reproduction on Linux with an NVIDIA GPU (Python >= 3.10, CUDA PyTorch)
+bash run_all.sh --setup        # PyTorch, nerfstudio, LPIPS, this package, Implementation-B packages
+bash run_all.sh --check        # Python, packages, GPU, data and result paths
+bash run_all.sh                # data -> splits -> 22 runs (7,000 it x 4,096 rays, AMP) -> all tables
 ```
-`bash run_all.sh --help` lists every mode, path and knob (`DATA_ROOT`, `MANIFESTS`, `RESULTS`, `ITERS`, `RAYS`, `AMP`,
-`DEVICE`, `PLAN`, `ONLY`); the defaults reproduce the report. Finished runs are skipped, so an interrupted session can be
-resumed. Seeds are fixed per run (`_s0`, `_s1`, `_s2` in the run id -> `--machine.seed`), printed as `SEED=` in the console
-and written into every log in `results/logs/`. Implementation B (plain PyTorch, seed 42) is trained stage by stage with the
-notebooks in `crosscheck_pytorch/recovery/` (`OPERATIONS.md` gives every command); `run_all.sh` rebuilds its table from
-the committed run files.
 
-## Dataset (not in this repository)
-- **NeRF-synthetic** (Mildenhall et al., ECCV 2020): download `nerf_synthetic.zip` from the NeRF project page
-  (link in the README of https://github.com/bmild/nerf), or `ns-download-data blender`. `scripts/get_data.sh` does it and also
-  finds the dataset when it is attached as a Kaggle input.
-- **Subset used:** scenes Lego and Chair (reported), Drums (Gate-2 development check); images downscaled to 400x400 (area filter);
-  **8 training views** `[26, 86, 2, 55, 75, 93, 16, 73]` and **25 test views** (every 8th of 200), the DietNeRF protocol used by
-  FreeNeRF. The 8 indices are DietNeRF's `np.random.seed(0); np.random.choice(100, 8, replace=False)`, verified against
-  `ajayjain/DietNeRF/dietnerf/run_nerf.py`. Dense reference: all 100 training views. Splits are deterministic functions of the dataset: `run_all.sh` writes the per-split manifests to
-  `manifests/` on first use (`scripts/make_manifests.py`) and hashes them (`manifests/HASHES.txt`); `manifests/index.json` (view
-  counts per scene, all that `--tables-only` needs) is committed. The trainer's folder physically contains only training images.
-- **Self-captured scene:** about 70 phone photos of one object, poses by COLMAP via `ns-process-data`, converted with
-  `scripts/real_scene.py`. The photos are not pushed here (the brief keeps data out of the repository); the processed scene is available from
-  the authors on request (it contains no people or personal data). Its COLMAP statistics are in `results/real_colmap_report.json`.
+**Requirements.** Python ≥ 3.10. Implementation A: [`requirements.txt`](requirements.txt) (nerfstudio, PyTorch with CUDA,
+lpips, scikit-image, SciPy, NumPy, pandas, Matplotlib); exact versions of the Kaggle runs are printed at the top of every
+log in `results/logs/`. Implementation B: [`pytorch_nerf/requirements.txt`](pytorch_nerf/requirements.txt).
 
-## Requirements
-`requirements.txt` (nerfstudio, PyTorch with CUDA, lpips, scikit-image, scipy, numpy, pandas, matplotlib). Exact versions used are
-recorded in `requirements.cuda.lock`, written by the Kaggle session that produced the results.
+Other modes: `--test` (unit and integration tests of both implementations), `--report` (rebuild and compile the PDF),
+`--slides` (rebuild the deck), `--help` (every mode, path and setting). Finished runs are skipped, so an interrupted
+session resumes where it stopped.
 
-## Hardware and runtime
-| Item | Value |
-|---|---|
-| GPU | Kaggle 2× Tesla T4 (one run per GPU in parallel), torch 2.11 + CUDA 13, mixed precision |
-| Iterations per run | 7,000 × 4,096 rays (budget rule, 0.401 s/iteration measured on the T4) |
-| Time per run | ≈ 52 min training + ≈ 5 min evaluation (`TRAIN_SECONDS` in `results/logs/*.log`) |
-| Runs / total GPU time | 22 runs (19 in `results/runs/` + 3 desk runs in `results/real_v1_laptop/`), ≈ 20 GPU-hours of training |
+## Problem
+
+Topic 16 asks for one published sparse-view regulariser, implemented and evaluated against vanilla NeRF at 8 input views
+on NeRF-synthetic Lego and Chair plus a self-captured scene, reporting PSNR and LPIPS, novel-view videos, and **the share
+of the 100-to-8-view gap that the regulariser recovers**:
+
+```
+rho = (PSNR_FreeNeRF@8 - PSNR_vanilla@8) / (PSNR_vanilla@all - PSNR_vanilla@8)      0 = no recovery, 1 = gap closed
+```
+
+## Method
+
+![One training step and the two implementations](report/figures/method_overview.png)
+
+FreeNeRF changes vanilla NeRF in two places (orange above):
+
+1. **Frequency mask.** The positional encoding has 10 frequency bands. Band *k* is multiplied by
+   `alpha_k(t) = clip(t·L/T − k, 0, 1)`, so training starts with only low frequencies and every band is open by
+   `T` = 70% (A) or 50% (B) of training. The network must explain the views with smooth geometry before it can
+   memorise pixels.
+2. **Occlusion penalty.** With few views, the cheapest fit is a blob of density right in front of each camera. FreeNeRF
+   adds `0.01 x` the mean density of the first 20 samples on every ray.
+
+| | Implemented by us | Reused |
+|---|---|---|
+| **A** `freenerf_ns/`, `evalkit/` | frequency mask on nerfstudio's encoding (`mask.py`, `encoding.py`), occlusion and RegNeRF depth-smoothness losses (`losses.py`), the model subclass and the five arms (`model.py`, `arms.py`), sparse datasets and hashed splits (`datasets.py`), evaluation: PSNR/SSIM/LPIPS, failure diagnostics, paired bootstrap, ρ, hypotheses (`evalkit/`) | nerfstudio `vanilla-nerf` model, field, samplers, renderer, trainer (Apache-2.0); LPIPS package; scikit-image SSIM |
+| **B** `pytorch_nerf/` | complete hierarchical NeRF in plain PyTorch: data preparation, model with softplus density and finite ray integration, frequency annealing and occlusion term, training loop with staged Kaggle notebooks, evaluation, videos, tests | PyTorch; LPIPS package |
+
+**Arms (A):** A vanilla · B mask only · C occlusion only · D FreeNeRF (mask + occlusion) · E RegNeRF depth smoothness.
+
+## Dataset (not stored in this repository)
+
+| Data | Source | Subset used |
+|---|---|---|
+| NeRF-synthetic (Mildenhall et al., ECCV 2020) | `nerf_synthetic.zip` via the [NeRF project page](https://www.matthewtancik.com/nerf) / [bmild/nerf](https://github.com/bmild/nerf); `scripts/get_data.sh` downloads it or finds it as a Kaggle input | Lego, Chair, Drums at 400 x 400; **8 training views** `[26, 86, 2, 55, 75, 93, 16, 73]` (DietNeRF protocol); 4-view subset by farthest-point sampling inside the 8; **25 test views** (every 8th of 200); all 100 views for the dense reference |
+| Desk scene (ours) | 76 phone photos, posed with COLMAP (62 registered, 0.63 px) | 8 training views by farthest-point sampling, 14 held-out test views, 48-view dense reference |
+| Cubes scene (ours) | 77 phone photos; A: COLMAP 54 registered (0.56 px); B: 76 registered (0.736 px) | 8 training views, held-out test views (14 in A, 12 in B), 64-view dense reference in B |
+
+Splits are deterministic functions of the dataset: `run_all.sh` writes them to `manifests/` on first use and verifies their
+hashes; `manifests/index.json` (view counts per scene) is committed. The photos contain no people or personal data; the
+processed scenes are available from the authors on request. COLMAP statistics: `results/desk_scene/desk_colmap_report.json`,
+`results/cubes_colmap_report.json`, `pytorch_nerf/results/recovery/personal/seed-42/registration.json`.
 
 ## Results
-The main table is generated, never typed: `results/tables/main_table.md` (8 input views, mean ± sd over seeds, ρ with 95%
-two-level bootstrap interval). Other outputs: `results/tables/{summary,gap_recovery,view_equivalence,stratified}.csv`,
-figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict in `results/hypotheses.json`, controls in
-`results/controls.json`, novel-view videos in `results/videos/`.
 
-<!-- MAIN_TABLE -->
+### Implementation A (nerfstudio): main table
+
+Generated by `python -m evalkit.aggregate` into `results/tables/main_table.md` (report Table 1). Arms: A vanilla,
+B mask only, C occlusion only, D FreeNeRF, E RegNeRF smoothness. "real" is the cubes scene.
+
 | Scene | Arm | Seeds | PSNR ↑ | SSIM ↑ | LPIPS (Alex) ↓ | ρ_PSNR [95% CI] | N_eq |
 |---|---|---|---|---|---|---|---|
 | chair | A | 1 | 14.13 | 0.815 | 0.396 | - | - |
@@ -77,22 +118,35 @@ figures `results/figures/R1..R7`, hypotheses H1-H6 and the reproduction verdict 
 | real | D | 1 | 12.06 | 0.427 | 0.867 | - | - |
 | chair | A, all 100 views (dense) | 1 | 14.13 | 0.815 | 0.396 | - | - |
 | lego | A, all 100 views (dense) | 1 | 25.31 | 0.857 | 0.102 | - | - |
-| lego | A, 4 views | 1 | 9.69 | 0.657 | 0.566 | - | - |
-| lego | D, 4 views | 1 | 18.90 | 0.761 | 0.209 | - | - |
 
-"real" is our cubes capture (77 photos, 54 posed by COLMAP); its all-view reference did not fit the GPU budget. Our first capture (laptop on a desk, `results/real_v1_laptop/`): vanilla 11.17 dB, FreeNeRF 12.65 dB, all 48 views 18.10 dB, ρ = 0.21. "(no gap)" marks scenes where the 100-view reference is less than the pre-declared gap above the 8-view model, so ρ is reported but not used as evidence. Chair and Drums collapsed to an empty field in every arm (report, Section 5). E is RegNeRF's depth-smoothness prior, run as a comparator.
-<!-- /MAIN_TABLE -->
+`N_eq` is the number of training views vanilla NeRF would need to match the arm (log-linear interpolation of the view
+sweep). "(no gap)" marks scenes where the 100-view model is less than the pre-declared 8 dB above the 8-view model, so ρ
+is reported but not used as evidence for H1/H2. Chair and Drums converged to an empty white field in every arm of
+Implementation A, including the 100-view reference: a training failure of that configuration, analysed in the report.
 
-### Implementation B: independent plain-PyTorch NeRF (Tanishq)
-`crosscheck_pytorch/` is a separate hierarchical NeRF written in plain PyTorch (no nerfstudio). `recovery/` holds the trainer
-that produced every number below (softplus density, finite ray integration, frequency annealing fully open at 50% of
-training + the near-camera density penalty λ = 0.01, M = 20) and the Kaggle stage notebooks that ran it; `sparse_nerf/` is
-its first CLI version. It uses the same DietNeRF 8-view split and 25 test views as Implementation A, 512 rays per update and
-75,000 updates (50k exponential decay + 25k hold). Run logs, configs, hardware and per-view metrics:
-`results/crosscheck_pytorch/runs/`; Lego comparison, per-view CSVs and videos: `crosscheck_pytorch/results/recovery/`.
-Rebuilt by `python scripts/crosscheck_table.py` (also run by `run_all.sh`):
+**Desk scene (A, seed 0)** (`results/desk_scene/`):
 
-Implementation B (plain PyTorch `crosscheck_pytorch/recovery`): 75,000 updates x 512 rays, softplus density, seed 42, one T4 per run.
+| Arm | Train views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Weight in first 20 samples |
+|---|---|---|---|---|---|
+| Vanilla | 8 | 11.17 | 0.391 | 0.968 | 0.327 |
+| FreeNeRF | 8 | 12.65 | 0.304 | 0.788 | 0.002 |
+| Vanilla, all views | 48 | 18.10 | 0.558 | 0.531 | – |
+
+ρ = 0.21 of the PSNR gap and 41% of the LPIPS gap. On the cubes scene FreeNeRF cuts the near-camera weight from 0.295 to
+0.035 with a PSNR change of +0.09 dB.
+
+**View sweep (Lego, A):**
+
+| Training views | Vanilla PSNR | FreeNeRF PSNR |
+|---|---|---|
+| 4 | 9.69 | 18.90 |
+| 8 | 22.53 | 23.02 |
+| 100 | 25.31 | – |
+
+### Implementation B (plain PyTorch)
+
+Generated by `python scripts/make_pytorch_nerf_table.py` into `results/tables/pytorch_nerf_table.md` (report Table 3).
+75,000 updates x 512 rays, seed 42, same 8 training views and 25 test views as A for the synthetic scenes.
 
 | Scene | Arm | Train views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train PSNR |
 |---|---|---|---|---|---|---|
@@ -108,42 +162,109 @@ Implementation B (plain PyTorch `crosscheck_pytorch/recovery`): 75,000 updates x
 
 Paired bootstrap over held-out views (10,000 resamples, seed 42), conditional on one trained model per arm:
 
-- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.51, -0.00]; gap recovery -6.6% [-15.6, -0.0].
+- Lego: dense advantage 4.03 dB [3.19, 4.89]; FreeNeRF gain -0.26 dB [-0.511, -0.002]; gap recovery -6.6% [-15.65, -0.04].
 - Chair: dense advantage 6.78 dB; FreeNeRF arm stopped early, so no recovery is reported.
-- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.20, +0.42]; gap recovery +2.4% [-6.2, +13.1].
+- Cubes (own): dense advantage 3.61 dB [2.22, 4.98]; FreeNeRF gain +0.09 dB [-0.200, +0.419]; gap recovery +2.4% [-6.16, +13.14].
 
-Two findings come from Implementation B: it trains Chair (24.93 dB at 8 views, 31.71 dB dense), so the nerfstudio Chair
-collapse is a configuration failure, not a property of the scene; and with 75,000 updates FreeNeRF does not improve 8-view
-PSNR (Lego −0.26 dB with an interval just below zero, cubes +0.09 dB with an interval containing zero). Its COLMAP
-registration of the cubes photos (76 of 77 images, 0.736 px) is also better than Implementation A's (54 of 77).
+![Implementation B, first held-out view: ground truth, 100 views, 8 views vanilla, 8 views FreeNeRF, with expected depth](report/figures/pytorch_nerf_heldout.png)
 
-## What was implemented and what was reused
-| Implemented here | Reused |
-|---|---|
-| FreeNeRF frequency mask on nerfstudio's encoding (`freenerf_ns/mask.py`, `encoding.py`), occlusion term, RegNeRF depth-smoothness term (`losses.py`), the model subclass and arms (`model.py`, `arms.py`) | nerfstudio's vanilla NeRF model, field, samplers, renderer, trainer (Apache-2.0) |
-| Isolated sparse datasets, hashed manifests, real-scene converter (`datasets.py`) | COLMAP via `ns-process-data` |
-| Evaluation: metrics, failure diagnostics (G, Ω_M, B, R_hi), bootstrap, ρ, N_eq, hypotheses, verdict (`evalkit/`) | LPIPS reference implementation (`lpips` package), scikit-image SSIM |
-| Experiment orchestration, controls C1-C9, videos (`scripts/`) | FreeNeRF equations from the paper; DietNeRF 8-view protocol |
+### Hypotheses (pre-declared on 18 Oct 2026)
+
+| Id | Statement | Status |
+|---|---|---|
+| H1 | vanilla collapses at 8 views: gap ≥ 8 dB and PSNR ≤ 20 dB on a synthetic scene | refuted |
+| H2 (primary) | FreeNeRF recovers ρ ≥ 0.30 (interval above 0) and lowers LPIPS by ≥ 0.05 on Lego and Chair | refuted (both implementations) |
+| H3 | the mask gives ≥ 60% of FreeNeRF's gain; the occlusion term cuts near-camera weight by ≥ 50% | unresolved |
+| H4 | annealing order matters (control X1) | unresolved (control X1 not run) |
+| H5 | RegNeRF smoothness blurs and costs ≥ 1.3x time | supported |
+| H6 | FreeNeRF at 8 views matches vanilla at ≥ 16 views | unresolved (16-view point not run) |
+
+Source: `results/hypotheses.json`. The pre-registered reproduction verdict stays **pending** because the untuned baseline
+A′, the 16-view point and the reproduction check E1 were not completed within the GPU budget (report, Section 6).
+
+## Hardware, runtime and seeds
+
+| Item | Implementation A (nerfstudio) | Implementation B (PyTorch) |
+|---|---|---|
+| GPU | Kaggle, NVIDIA Tesla T4 16 GB (two runs in parallel on T4 x2) | Kaggle, NVIDIA Tesla T4 16 GB |
+| Software | PyTorch 2.11 + CUDA 13, nerfstudio, mixed precision (fp16 autocast) | PyTorch, fp32 |
+| Budget per run | 7,000 iterations x 4,096 rays (0.401 s/iteration measured before the runs) | 75,000 updates x 512 rays (50k decayed + 25k held) |
+| Time per run | ≈ 52 min training + ≈ 5 min evaluation | ≈ 3.5 h (about 6 updates/s) |
+| Runs | 22 (19 in `results/runs/` + 3 desk runs) | 8 scored runs |
+| Total GPU time | ≈ 20 GPU-hours | ≈ 30 GPU-hours |
+| Seeds | 0, 1, 2 for Lego vanilla and FreeNeRF; 0 elsewhere | 42 |
+| Where the seed is printed | `SEED=` line of every log in `results/logs/` | `run.json` and `training.log` in `results/pytorch_nerf/runs/` |
+
+## Repository layout
+
+```
+freenerf-nerfstudio/
+├── run_all.sh                 one entry point: setup, check, tests, full training, tables, report, slides
+├── requirements.txt           Implementation A dependencies (pyproject.toml installs the package)
+├── freenerf_ns/               Implementation A: FreeNeRF as a nerfstudio method (mask, losses, model, arms, datasets)
+├── evalkit/                   evaluation: metrics, diagnostics, bootstrap, gap recovery, hypotheses, verdict
+├── pytorch_nerf/              Implementation B: plain-PyTorch NeRF (sparse_nerf/ CLI, recovery/ trainer + notebooks, tests)
+├── scripts/                   data download, splits, training orchestration, report tables and figures
+├── configs/frozen.json        hyper-parameters shared by every arm (paper values, no tuning)
+├── manifests/index.json       view counts per scene (per-split manifests are written on first use)
+├── notebooks/                 Kaggle notebook that ran Implementation A
+├── tests/                     unit and integration tests for Implementation A
+├── results/
+│   ├── tables/                main_table.md, pytorch_nerf_table.md, CSVs (gap recovery, view equivalence, ...)
+│   ├── runs/  logs/           per-run metrics (one JSON per run, per test view) and full training logs
+│   ├── figures/ previews/ videos/   result figures, per-run held-out previews, novel-view videos
+│   ├── desk_scene/            first self-captured scene (runs, previews, COLMAP report)
+│   ├── pytorch_nerf/          Implementation B run logs, configs, per-view metrics, comparisons, videos
+│   └── hypotheses.json  controls.json  iters.json  PROGRESS.md
+├── report/                    LaTeX source (main.tex, sections/, generated/ numbers and tables, figures/)
+├── slides/                    deck builder (python-pptx)
+├── docs/                      final report PDF and slides
+└── app/results_dashboard.py   offline results dashboard:  streamlit run app/results_dashboard.py
+```
+
+No datasets, checkpoints or files above 100 MB are committed (`.gitignore`).
 
 ## Credits
-- B. Mildenhall et al., *NeRF*, ECCV 2020; NeRF-synthetic dataset. https://github.com/bmild/nerf
-- J. Yang, M. Pavone, Y. Wang, *FreeNeRF*, CVPR 2023. https://github.com/Jiawei-Yang/FreeNeRF
-- M. Niemeyer et al., *RegNeRF*, CVPR 2022 (depth-smoothness term). https://github.com/google-research/google-research/tree/master/regnerf
-- A. Jain, M. Tancik, P. Abbeel, *DietNeRF*, ICCV 2021 (8-view protocol). https://github.com/ajayjain/DietNeRF
-- M. Tancik et al., *Nerfstudio*, SIGGRAPH 2023. https://github.com/nerfstudio-project/nerfstudio
-- R. Zhang et al., *LPIPS*, CVPR 2018. https://github.com/richzhang/PerceptualSimilarity
-- J. L. Schönberger, J.-M. Frahm, *COLMAP*, CVPR 2016. https://colmap.github.io
+
+**Papers**
+- B. Mildenhall, P. P. Srinivasan, M. Tancik, J. T. Barron, R. Ramamoorthi, R. Ng. *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis.* ECCV 2020. [arXiv:2003.08934](https://arxiv.org/abs/2003.08934)
+- J. Yang, M. Pavone, Y. Wang. *FreeNeRF: Improving Few-shot Neural Rendering with Free Frequency Regularization.* CVPR 2023. [arXiv:2303.07418](https://arxiv.org/abs/2303.07418)
+- M. Niemeyer, J. T. Barron, B. Mildenhall, M. S. M. Sajjadi, A. Geiger, N. Radwan. *RegNeRF: Regularizing Neural Radiance Fields for View Synthesis from Sparse Inputs.* CVPR 2022. [arXiv:2112.00724](https://arxiv.org/abs/2112.00724)
+- A. Jain, M. Tancik, P. Abbeel. *Putting NeRF on a Diet: Semantically Consistent Few-Shot View Synthesis.* ICCV 2021. [arXiv:2104.00677](https://arxiv.org/abs/2104.00677)
+- M. Tancik et al. *Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains.* NeurIPS 2020. [arXiv:2006.10739](https://arxiv.org/abs/2006.10739)
+- M. Tancik et al. *Nerfstudio: A Modular Framework for Neural Radiance Field Development.* SIGGRAPH 2023. [arXiv:2302.04264](https://arxiv.org/abs/2302.04264)
+- J. L. Schönberger, J.-M. Frahm. *Structure-from-Motion Revisited.* CVPR 2016. [paper](https://openaccess.thecvf.com/content_cvpr_2016/html/Schonberger_Structure-From-Motion_Revisited_CVPR_2016_paper.html)
+- R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang. *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric (LPIPS).* CVPR 2018. [arXiv:1801.03924](https://arxiv.org/abs/1801.03924)
+- Z. Wang, A. C. Bovik, H. R. Sheikh, E. P. Simoncelli. *Image Quality Assessment: From Error Visibility to Structural Similarity (SSIM).* IEEE TIP 13(4), 2004. [doi:10.1109/TIP.2003.819861](https://doi.org/10.1109/TIP.2003.819861)
+- Related work discussed in the report: pixelNeRF ([arXiv:2012.02190](https://arxiv.org/abs/2012.02190)), DS-NeRF ([arXiv:2107.02791](https://arxiv.org/abs/2107.02791)), DiffusioNeRF ([arXiv:2302.12231](https://arxiv.org/abs/2302.12231)), BARF ([arXiv:2104.06405](https://arxiv.org/abs/2104.06405)), FSGS ([arXiv:2312.00451](https://arxiv.org/abs/2312.00451)).
+
+**Books**
+- B. Efron, R. J. Tibshirani. *An Introduction to the Bootstrap.* Chapman & Hall/CRC, 1993 (paired bootstrap intervals in `evalkit/stats.py`).
+- R. Hartley, A. Zisserman. *Multiple View Geometry in Computer Vision*, 2nd ed. Cambridge University Press, 2004 (pinhole camera model and ray generation).
+- R. Szeliski. *Computer Vision: Algorithms and Applications*, 2nd ed. Springer, 2022 (course background on structure from motion and image-based rendering).
+
+**Code, models and data**
+- [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio): base `vanilla-nerf`, trainer, Blender data parser (Apache-2.0).
+- [Jiawei-Yang/FreeNeRF](https://github.com/Jiawei-Yang/FreeNeRF): reference equations and Blender hyper-parameters (no code copied).
+- [google-research/google-research/regnerf](https://github.com/google-research/google-research/tree/master/regnerf): depth-smoothness term used as comparator E.
+- [ajayjain/DietNeRF](https://github.com/ajayjain/DietNeRF): 8-view training indices (re-derived from its seeded sampler).
+- [bmild/nerf](https://github.com/bmild/nerf): NeRF-synthetic dataset.
+- [richzhang/PerceptualSimilarity](https://github.com/richzhang/PerceptualSimilarity): LPIPS metric and AlexNet weights (`lpips` package).
+- [colmap/colmap](https://github.com/colmap/colmap) and [pycolmap](https://github.com/colmap/pycolmap): camera poses for our photos.
+- Libraries: PyTorch, NumPy, SciPy, pandas, scikit-image, Matplotlib, Pillow, imageio-ffmpeg, python-pptx, pytest, ruff.
+- Compute: free GPU sessions on [Kaggle](https://www.kaggle.com).
 
 ## Contributions and AI declaration
+
 Both of us contributed equally and take joint responsibility for every claim in the report.
 
 - **Waris (1024170155)** framed the problem, wrote the proposal and drew the module-by-module design that the nerfstudio
   implementation follows (the five arms, the split protocol, the hypotheses and controls); set up and ran the nerfstudio
   experiments on Kaggle; registered the two self-captured scenes with COLMAP; and carried out the analysis behind the
   tables and figures.
-- **Tanishq (1024170156)** wrote the independent plain-PyTorch NeRF in `crosscheck_pytorch/` (data preparation, model,
-  training loop, evaluation, video rendering and tests); diagnosed its early blank-render failure; ran its 75k-step Lego,
-  Chair and cubes experiments; and produced the cross-check figure and videos.
+- **Tanishq (1024170156)** wrote the independent plain-PyTorch NeRF in `pytorch_nerf/` (data preparation, model, the
+  `recovery` trainer and its Kaggle stage notebooks, evaluation, video rendering and tests); diagnosed its early
+  blank-render failure; ran its 75k-update Lego, Chair and cubes experiments; and produced its figures and videos.
 - **Together** we chose FreeNeRF and the evaluation protocol, photographed both real scenes, reviewed each other's code,
   and prepared the report and slides.
 
@@ -152,14 +273,4 @@ wrote most of the nerfstudio method, evaluation and plotting code in this reposi
 Kaggle jobs on our account; we specified each module, reviewed the code and decided which runs to make next. Tanishq used
 Codex (OpenAI) while writing the PyTorch implementation. Claude also helped draft and typeset the report and slides from
 our analysis. The research question, hypotheses, protocol, captured data and conclusions are our own. Every number is
-generated from the committed run logs; none was typed by hand.
-
-## Repository map
-```
-run_all.sh          one command: reproduce the main table        scripts/kaggle_job.sh  non-interactive GPU session entry point
-freenerf_ns/        method (mask, losses, model, encoding, config, export) + datasets, arms, experiment plans
-evalkit/            metrics, diagnostics, statistics, controls, per-run evaluation, aggregation
-scripts/            data, runs, tuning, controls, videos, smoke test      tests/   74 tests (7 need torch + nerfstudio)
-manifests/          hashed splits      configs/frozen.json   hyper-parameters      results/  committed tables, figures, logs
-docs/INTEGRATION_CHECKLIST.md   every nerfstudio API assumption and how it is checked
-```
+generated from the committed run logs.
