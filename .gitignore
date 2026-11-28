@@ -26,4 +26,8 @@ report/*.aux
 report/*.log
 report/*.out
 report/main.pdf
-results/deck_assets/
+
+report/*.fls
+report/*.fdb_latexmk
+report/main.pdf
+slides/images/

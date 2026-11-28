@@ -1,6 +1,0 @@
-digraph G { rankdir=TB; nodesep=0.3; ranksep=0.4; node [shape=box, style="rounded,filled", fillcolor="#F4F0E8", color="#262626", fontname="Helvetica", fontsize=12, penwidth=1.2, margin="0.18,0.10"]; edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica", fontsize=10];
-  p [label="77 phone photos\n2 loops around object"]; c [label="EXIF fix, centre crop,\nresize to 800 px"];
-  f [label="SIFT features\n+ exhaustive matching"]; s [label="Incremental SfM\n(pycolmap)", fillcolor="#2E5E4E", fontcolor="white"];
-  q [label="Quality report\nregistered, reprojection error"]; t [label="OpenCV -> OpenGL\ncamera-to-world"];
-  b [label="Blender layout\n400 x 400"]; sp [label="8 train | pool | test\nmanifests"];
-  p -> c -> f -> s -> t -> b -> sp; s -> q [style=dashed]; }

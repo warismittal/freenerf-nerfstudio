@@ -1,0 +1,115 @@
+{
+ "lego": {
+  "arms": {
+   "dense-vanilla": {
+    "psnr": 29.645220320772786,
+    "ssim": 0.9400378511124474,
+    "lpips": 0.040947258025407794,
+    "views": 100,
+    "train_psnr": null,
+    "src": "pytorch_nerf/results/recovery/lego/seed-42/comparison.json"
+   },
+   "sparse-vanilla": {
+    "psnr": 25.618252372303232,
+    "ssim": 0.8943745645720923,
+    "lpips": 0.07882468804717063,
+    "views": 8,
+    "train_psnr": 32.52609465450335,
+    "src": "results/pytorch_nerf/runs/lego/sparse-vanilla/seed-42/eval/metrics.json"
+   },
+   "sparse-regularized": {
+    "psnr": 25.353308135632492,
+    "ssim": 0.8831030324751857,
+    "lpips": 0.08089647486805916,
+    "views": 8,
+    "train_psnr": 30.28634632011469,
+    "src": "results/pytorch_nerf/runs/lego/sparse-regularized/seed-42/eval/metrics.json"
+   }
+  },
+  "paired_psnr": {
+   "gap": 4.026967948469558,
+   "gap_ci95": [
+    3.1925556827338504,
+    4.886744952430781
+   ],
+   "gain": -0.26494423667073974,
+   "gain_ci95": [
+    -0.5106609150527461,
+    -0.0018913310747052344
+   ],
+   "recovery_pct": -6.579248706745513,
+   "recovery_pct_ci95": [
+    -15.649772001181153,
+    -0.03738305198072883
+   ],
+   "withheld_reason": null
+  }
+ },
+ "chair": {
+  "arms": {
+   "dense-vanilla": {
+    "psnr": 31.70643007338598,
+    "ssim": 0.9641013009115329,
+    "lpips": 0.03636369828134775,
+    "views": 100,
+    "train_psnr": null,
+    "src": "results/pytorch_nerf/runs/chair/dense-vanilla/seed-42/eval/metrics.json"
+   },
+   "sparse-vanilla": {
+    "psnr": 24.92950856966406,
+    "ssim": 0.895854470585683,
+    "lpips": 0.10783317789435387,
+    "views": 8,
+    "train_psnr": 32.87648537003659,
+    "src": "results/pytorch_nerf/runs/chair/sparse-vanilla/seed-42/eval/metrics.json"
+   }
+  },
+  "paired_psnr": null
+ },
+ "personal": {
+  "arms": {
+   "dense-vanilla": {
+    "psnr": 20.045000132647754,
+    "ssim": 0.6602352170557678,
+    "lpips": 0.3683898486196995,
+    "views": 64,
+    "train_psnr": null,
+    "src": "results/pytorch_nerf/runs/personal/dense-vanilla/seed-42/eval/metrics.json"
+   },
+   "sparse-vanilla": {
+    "psnr": 16.43328556399188,
+    "ssim": 0.5245094552373454,
+    "lpips": 0.4731808925668399,
+    "views": 8,
+    "train_psnr": 34.43446583012343,
+    "src": "results/pytorch_nerf/runs/personal/sparse-vanilla/seed-42/eval/metrics.json"
+   },
+   "sparse-regularized": {
+    "psnr": 16.521668622167937,
+    "ssim": 0.511920814922175,
+    "lpips": 0.5183091312646866,
+    "views": 8,
+    "train_psnr": 31.119288482324993,
+    "src": "results/pytorch_nerf/runs/personal/sparse-regularized/seed-42/eval/metrics.json"
+   }
+  },
+  "paired_psnr": {
+   "gap": 3.6117145686558736,
+   "gap_ci95": [
+    2.2237023499019752,
+    4.983006557800682
+   ],
+   "gain": 0.08838305817605985,
+   "gain_ci95": [
+    -0.19973983309723917,
+    0.4186911880873903
+   ],
+   "recovery_pct": 2.4471219000274504,
+   "recovery_pct_ci95": [
+    -6.161088187385165,
+    13.138154972397246
+   ],
+   "withheld_reason": null
+  }
+ }
+}

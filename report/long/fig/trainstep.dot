@@ -1,7 +1,0 @@
-digraph G { rankdir=TB; nodesep=0.3; ranksep=0.32; node [shape=box, style="rounded,filled", fillcolor="#F4F0E8", color="#262626", fontname="Helvetica", fontsize=12, penwidth=1.2, margin="0.18,0.10"]; edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica", fontsize=10];
-  ray [label="Camera ray r(t) = o + t d"]; samp [label="64 coarse + 128 fine samples"]; pe [label="Positional encoding\n10 bands (position), 4 (direction)"];
-  mask [label="Frequency mask  m_k(t)\nopen band k when t > k / (L * T)", fillcolor="#C8743C", fontcolor="white"];
-  mlp [label="MLP  ->  density sigma, colour c"]; vr [label="Volume rendering  C(r) = sum w_i c_i"];
-  lp [label="Photometric loss  ||C - C_gt||^2"]; occ [label="Occlusion loss  sum of sigma\nover first M = 20 samples", fillcolor="#C8743C", fontcolor="white"];
-  tot [label="L = L_photo + 0.01 L_occ", fillcolor="#262626", fontcolor="white"];
-  ray -> samp -> pe -> mask -> mlp -> vr -> lp -> tot; mlp -> occ -> tot; }

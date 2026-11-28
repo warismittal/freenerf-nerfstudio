@@ -1,9 +1,0 @@
-digraph G { rankdir=TB; nodesep=0.35; ranksep=0.3; node [shape=box, style="rounded,filled", fillcolor="#F4F0E8", color="#262626", fontname="Helvetica", fontsize=12, penwidth=1.2, margin="0.18,0.10"]; edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica", fontsize=10];
-  start [label="Kaggle notebook, 2x Tesla T4", fillcolor="#262626", fontcolor="white"]; pull [label="git pull + install"];
-  ci [label="choose_iters.py\nmeasure s/iter (AMP, NaN check)\n-> one budget for all arms"]; plan [label="Plan in priority order\nmain > real > ablation > seeds > extras"];
-  done [label="Final checkpoint\nalready on disk?", shape=diamond, style="filled", fillcolor="#F4F0E8"];
-  skip [label="Skip training,\nre-use checkpoint"]; train [label="Train on GPU 0 / GPU 1\n(two shards in parallel)", fillcolor="#C8743C", fontcolor="white"];
-  dl [label="Time left before\ndeadline?", shape=diamond, style="filled", fillcolor="#F4F0E8"];
-  stage [label="Export 4,096-ray chunks\nmetrics, preview, PROGRESS.md"]; fin [label="Aggregate, figures,\nvideos, results.zip", fillcolor="#2E5E4E", fontcolor="white"];
-  start -> pull -> ci -> plan -> done; done -> skip [label="yes"]; done -> train [label="no"]; skip -> stage; train -> stage -> dl;
-  dl -> done [label="yes, next run"]; dl -> fin [label="no / all done"]; }

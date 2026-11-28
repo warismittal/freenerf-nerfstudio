@@ -1,7 +1,0 @@
-digraph G { rankdir=TB; nodesep=0.3; ranksep=0.3; node [shape=box, style="rounded,filled", fillcolor="#F4F0E8", color="#262626", fontname="Helvetica", fontsize=12, penwidth=1.2, margin="0.18,0.10"]; edge [color="#555555", arrowsize=0.7, penwidth=1.1, fontname="Helvetica", fontsize=10];
-  r [label="Exported test renders\n(25 views x runs)"]; m [label="Per-view PSNR, SSIM, LPIPS"];
-  p [label="Pair views across arms\n(same seed, same view)"]; b1 [label="Resample seeds\n(outer bootstrap)"]; b2 [label="Resample views\n(inner bootstrap)"];
-  rho [label="rho = (D - A) / (Dense - A)\nfor each resample", fillcolor="#C8743C", fontcolor="white"];
-  ci [label="2.5% / 97.5% percentiles\n= 95% interval"]; h [label="Compare with pre-declared\nthresholds (H1-H6)", shape=diamond, style="filled", fillcolor="#F4F0E8"];
-  sup [label="supported", fillcolor="#2E5E4E", fontcolor="white"]; ref [label="refuted / unresolved", fillcolor="#262626", fontcolor="white"];
-  r -> m -> p -> b1 -> b2 -> rho -> ci -> h; h -> sup [label="meets"]; h -> ref [label="misses"]; }

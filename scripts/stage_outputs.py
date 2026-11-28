@@ -80,7 +80,7 @@ def progress(results="results", manifests="manifests"):
     if it.exists():
         d = json.loads(it.read_text())
         lines += ["", f"Iterations per run: {d['iters']} ({d['s_per_iter']} s/iter, amp={d['amp']}, {d['rays']} rays)."]
-    rep = Path(results) / "real_colmap_report.json"
+    rep = Path(results) / "cubes_colmap_report.json"
     if rep.exists():
         lines += [f"Self-captured scene, COLMAP: {rep.read_text().strip()}"]
     (Path(results) / "PROGRESS.md").write_text("\n".join(lines) + "\n")

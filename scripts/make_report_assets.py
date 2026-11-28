@@ -156,7 +156,7 @@ def build(results: Path, out: Path) -> dict:
     v = nums["verdict"].get("verdict", "pending") if isinstance(nums["verdict"], dict) else "pending"
     macros.append(f"\\newcommand{{\\ReproVerdict}}{{{v}}}")
     # ---------------------------------------------------------------- prose that depends on which runs exist
-    v1 = results / "real_v1_laptop"
+    v1 = results / "desk_scene"
     if v1.exists():           # first self-captured scene (laptop desk), archived before the second capture
         def _m(name):
             p = v1 / f"{name}.json"
@@ -173,11 +173,11 @@ def build(results: Path, out: Path) -> dict:
                        f"\\newcommand{{\\DeskRho}}{{{f((dd['psnr'] - da['psnr']) / (dn['psnr'] - da['psnr']))}}}",
                        f"\\newcommand{{\\DeskLpipsRec}}{{{100 * (da['lpips_alex'] - dd['lpips_alex']) / (da['lpips_alex'] - dn['lpips_alex']):.0f}\\%}}",
                        f"\\newcommand{{\\DeskAOmega}}{{{f(da['omega_M'], 3)}}}", f"\\newcommand{{\\DeskDOmega}}{{{f(dd['omega_M'], 3)}}}"]
-        r1 = v1 / "real_colmap_report.json"
+        r1 = v1 / "desk_colmap_report.json"
         if r1.exists():
             r = json.loads(r1.read_text())
             macros.append(f"\\newcommand{{\\DeskRegistered}}{{{r['registered']} of {r['images']} ({100 * r['fraction']:.1f}\\%)}}")
-    rep = results / "real_colmap_report.json"
+    rep = results / "cubes_colmap_report.json"
     if rep.exists():
         r = json.loads(rep.read_text())
         macros.append(f"\\newcommand{{\\RealRegistered}}{{{r['registered']} of {r['images']} ({100 * r['fraction']:.1f}\\%)}}")

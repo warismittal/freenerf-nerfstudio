@@ -43,7 +43,7 @@ real_setup() {  # CAPTURE=/kaggle/input/<photos>: COLMAP poses -> Blender layout
   python -c "import pycolmap" 2>/dev/null || pip install -q pycolmap || { apt-get update -qq && apt-get install -y -qq colmap; }
   python scripts/colmap_scene.py --src "$CAPTURE" --out data/real/capture 2>&1 | tail -5
   python scripts/real_scene.py --ns-dir data/real/capture --out-root data/blender400 --manifests manifests
-  mkdir -p results && cp data/real/capture/colmap_report.json results/real_colmap_report.json
+  mkdir -p results && cp data/real/capture/colmap_report.json results/cubes_colmap_report.json
 }
 
 import_prev() {  # PREV=/kaggle/input/<earlier version output>: reuse finished runs so they are skipped, not retrained
@@ -88,7 +88,7 @@ case "$stage" in
          tail -n 15 "$OUT"/runs_gpu*.log
          python -m evalkit.aggregate --results results --manifests manifests 2>&1 | tail -12 || true
          media
-         python scripts/make_report_assets.py --results results --out results/report_assets || true
+         python scripts/make_report_assets.py --results results --out report/generated || true
          save ;;
   *) echo "unknown stage $stage"; exit 2 ;;
 esac
