@@ -24,6 +24,8 @@ independent implementations, an ablation, a view sweep and two scenes we photogr
 |---|---|---|
 | [`docs/UCS532_P16_report.pdf`](docs/UCS532_P16_report.pdf) (CVPR two-column) | [`docs/UCS532_P16_slides.pptx`](docs/UCS532_P16_slides.pptx) (10 slides) | `bash run_all.sh --tables-only` |
 
+**Contents:** [Key results](#key-results) · [What is new](#what-is-new-in-this-project) · [Pipeline](#pipeline) · [Quick start](#quick-start) · [Problem](#problem) · [Method](#method) · [Dataset](#dataset-not-stored-in-this-repository) · [Results](#results) · [Hardware, versions and seeds](#hardware-versions-and-seeds) · [Repository layout](#repository-layout) · [Credits](#credits) · [Contributions and AI declaration](#contributions-and-ai-declaration)
+
 ## Key results
 
 | Setting | Vanilla NeRF | FreeNeRF | All views | What it shows |
@@ -37,6 +39,24 @@ independent implementations, an ablation, a view sweep and two scenes we photogr
 PSNR on held-out test views (higher is better). **A** = nerfstudio implementation, **B** = plain-PyTorch implementation.
 The pre-declared primary hypothesis (H2: ρ ≥ 0.30 with better LPIPS on Lego and Chair) is **refuted** in both
 implementations; the frequency mask, not the occlusion penalty, carries the gain. Full discussion: report, Sections 4–7.
+
+## What is new in this project
+
+FreeNeRF itself is published work (Yang et al., CVPR 2023). What this project adds is the way it is tested:
+
+1. **Gap recovery as the target.** Instead of reporting PSNR alone, we measure the share of the 100-to-8-view gap that
+   FreeNeRF closes (ρ), with paired-bootstrap 95% intervals over test views and seeds.
+2. **Two independent implementations.** FreeNeRF as a nerfstudio method (A) and a plain-PyTorch NeRF written separately
+   (B), evaluated on the same 8 training views and 25 test views, so a result has to hold in two code bases.
+3. **Controlled ablation under one budget.** Both FreeNeRF terms alone and together, plus RegNeRF's depth smoothness as an
+   outside comparator, all with the paper's hyper-parameters and no tuning for any arm.
+4. **Failure diagnostics.** The share of rendering weight in the first 20 samples (Ω_M) measures the "wall in front of
+   the camera" directly, which is how we show what the occlusion term does on real photos.
+5. **Our own real scenes.** A desk and reflective mirror cubes photographed with a phone and posed with COLMAP, outside
+   the clean synthetic benchmark.
+6. **Pre-declared hypotheses, honest outcome.** The hypotheses were fixed in the 18 Oct proposal. FreeNeRF helps strongly
+   at 4 views (+9.20 dB) but recovers less than the pre-declared 0.30 of the gap at 8 views in both implementations;
+   this negative result is reported as measured.
 
 ## Pipeline
 
@@ -251,7 +271,7 @@ Paired bootstrap over held-out views (10,000 resamples, seed 42), conditional on
 Source: `results/hypotheses.json`. The pre-registered reproduction verdict stays **pending** because the untuned baseline
 A′, the 16-view point and the reproduction check E1 were not completed within the GPU budget (report, Section 6).
 
-## Hardware, runtime and seeds
+## Hardware, versions and seeds
 
 | Item | Implementation A (nerfstudio) | Implementation B (PyTorch) |
 |---|---|---|
@@ -263,6 +283,20 @@ A′, the 16-view point and the reproduction check E1 were not completed within 
 | Total GPU time | ≈ 20 GPU-hours | ≈ 30 GPU-hours |
 | Seeds | 0, 1, 2 for Lego vanilla and FreeNeRF; 0 elsewhere | 42 |
 | Where the seed is recorded | first line of every log in `results/logs/` (`"seed": 0`), and `SEED=` on the console while training | `run.json` and `training.log` in `results/pytorch_nerf/runs/` |
+
+**Software and model versions** (as recorded in the run logs; `requirements.txt` pins the ones that were recorded)
+
+| Component | Implementation A (nerfstudio) | Implementation B (PyTorch) |
+|---|---|---|
+| Python | 3.13.16 (Kaggle image) | Kaggle image |
+| PyTorch / CUDA | 2.11.0+cu130 / CUDA 13.0 | 2.11.0+cu130 / CUDA 13.0 |
+| Base model | nerfstudio `vanilla-nerf` (NeRF, Mildenhall et al. 2020): 8 x 256 MLP, 10 position / 4 direction bands, 64 + 128 samples | own hierarchical NeRF with the same sizes, softplus density |
+| Regulariser | FreeNeRF (Yang et al. 2023): mask fully open at 70% of training, occlusion λ = 0.01, M = 20 | FreeNeRF: mask fully open at 50%, occlusion λ = 0.01, M = 20 |
+| Comparator | RegNeRF depth smoothness (Niemeyer et al. 2022): λ = 0.1, 8 x 8 patches | – |
+| LPIPS | `lpips` 0.1.4, AlexNet backbone, weights v0.1 | `lpips` 0.1.4, AlexNet v0.1 (`alexnet-owt-7be5be79`) |
+| SSIM | scikit-image `structural_similarity` | own implementation in `pytorch_nerf/recovery/media.py` |
+| nerfstudio | latest PyPI version, installed on Kaggle on 24 Nov 2026 (the exact version was not written to the logs) | not used |
+| COLMAP | `pycolmap` (desk, cubes; version not logged) | `pycolmap` 4.2.1 (cubes, `pytorch_nerf/recovery/register_capture.py`) |
 
 ## Repository layout
 

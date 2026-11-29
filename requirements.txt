@@ -1,12 +1,13 @@
 # Implementation A (nerfstudio) and the evaluation / reporting tools.
-# Install PyTorch with CUDA first (https://pytorch.org/get-started/locally/), then:  pip install -r requirements.txt
+# Install PyTorch with CUDA first (the reported runs used torch==2.11.0 with CUDA 13.0,
+# see https://pytorch.org/get-started/locally/), then:  pip install -r requirements.txt
 # The exact versions used for the reported runs (torch 2.11.0+cu130 on a Tesla T4) are printed at the top of every
 # log in results/logs/.  `bash run_all.sh --setup` does all of this.
 
 # training
-nerfstudio            # base vanilla-nerf model, trainer and Blender data parser
+nerfstudio            # base vanilla-nerf model, trainer, Blender parser (latest PyPI version on 24 Nov 2026; exact version not logged)
 # evaluation
-lpips                 # LPIPS (AlexNet) perceptual metric
+lpips==0.1.4          # LPIPS (AlexNet, weights v0.1) perceptual metric
 scikit-image          # SSIM
 scipy
 numpy
